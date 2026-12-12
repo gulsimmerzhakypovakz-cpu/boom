@@ -56,7 +56,9 @@ $$;
 create or replace function public.handle_new_user() returns trigger
 language plpgsql security definer set search_path = public as $$
 begin
-  insert into public.profiles (id, email) values (new.id, new.email)
+  -- первый зарегистрированный пользователь автоматически становится администратором
+  insert into public.profiles (id, email, is_admin)
+  values (new.id, new.email, not exists (select 1 from public.profiles where is_admin))
   on conflict (id) do nothing;
   return new;
 end $$;
