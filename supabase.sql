@@ -113,6 +113,12 @@ drop policy if exists "log read" on public.region_log;
 create policy "log read" on public.region_log for select to authenticated
   using (public.is_admin() or region = public.my_region());
 
+-- Доступ к таблицам для вошедших пользователей (в новых проектах он закрыт по умолчанию)
+grant usage on schema public to authenticated;
+grant select, update on public.profiles to authenticated;
+grant select, insert, update on public.region_data to authenticated;
+grant select on public.region_log to authenticated;
+
 -- =====================================================================
 -- ПОСЛЕДНИЙ ШАГ (выполнить отдельно, после того как вы создали себе
 -- пользователя в Authentication -> Users): сделать себя администратором.
