@@ -1,0 +1,120 @@
+-- =====================================================================
+-- Скрипт для Supabase: вставьте целиком в SQL Editor и нажмите Run.
+-- Создаёт таблицы, права доступа и журнал изменений.
+-- =====================================================================
+
+-- Пользователи сайта: к какой области привязан, администратор ли
+create table if not exists public.profiles (
+  id uuid primary key references auth.users on delete cascade,
+  email text,
+  full_name text,
+  region text,
+  is_admin boolean not null default false
+);
+
+-- Текущие данные по каждой области
+create table if not exists public.region_data (
+  region text primary key,
+  dairy integer not null default 0 check (dairy >= 0),
+  feedlot integer not null default 0 check (feedlot >= 0),
+  poultry integer not null default 0 check (poultry >= 0),
+  person text,
+  phone text,
+  comment text,
+  updated_at timestamptz not null default now(),
+  updated_by uuid references auth.users on delete set null,
+  updated_by_email text
+);
+
+-- Журнал всех обновлений (заполняется автоматически)
+create table if not exists public.region_log (
+  id bigint generated always as identity primary key,
+  region text not null,
+  dairy integer,
+  feedlot integer,
+  poultry integer,
+  person text,
+  phone text,
+  comment text,
+  at timestamptz not null default now(),
+  by uuid,
+  by_email text
+);
+
+-- Вспомогательные функции
+create or replace function public.is_admin() returns boolean
+language sql stable security definer set search_path = public as $$
+  select coalesce((select is_admin from public.profiles where id = auth.uid()), false)
+$$;
+
+create or replace function public.my_region() returns text
+language sql stable security definer set search_path = public as $$
+  select region from public.profiles where id = auth.uid()
+$$;
+
+-- Новый пользователь -> строка в profiles
+create or replace function public.handle_new_user() returns trigger
+language plpgsql security definer set search_path = public as $$
+begin
+  insert into public.profiles (id, email) values (new.id, new.email)
+  on conflict (id) do nothing;
+  return new;
+end $$;
+
+drop trigger if exists on_auth_user_created on auth.users;
+create trigger on_auth_user_created after insert on auth.users
+  for each row execute function public.handle_new_user();
+
+insert into public.profiles (id, email)
+  select id, email from auth.users on conflict (id) do nothing;
+
+-- При сохранении данных: ставим дату, автора и пишем в журнал
+create or replace function public.stamp_region_data() returns trigger
+language plpgsql security definer set search_path = public as $$
+begin
+  new.updated_at := now();
+  new.updated_by := auth.uid();
+  new.updated_by_email := auth.jwt() ->> 'email';
+  insert into public.region_log (region, dairy, feedlot, poultry, person, phone, comment, by, by_email)
+  values (new.region, new.dairy, new.feedlot, new.poultry, new.person, new.phone, new.comment, new.updated_by, new.updated_by_email);
+  return new;
+end $$;
+
+drop trigger if exists region_data_stamp on public.region_data;
+create trigger region_data_stamp before insert or update on public.region_data
+  for each row execute function public.stamp_region_data();
+
+-- Права доступа (Row Level Security)
+alter table public.profiles enable row level security;
+alter table public.region_data enable row level security;
+alter table public.region_log enable row level security;
+
+drop policy if exists "profiles read" on public.profiles;
+create policy "profiles read" on public.profiles for select to authenticated
+  using (id = auth.uid() or public.is_admin());
+drop policy if exists "profiles admin update" on public.profiles;
+create policy "profiles admin update" on public.profiles for update to authenticated
+  using (public.is_admin()) with check (public.is_admin());
+
+drop policy if exists "data read" on public.region_data;
+create policy "data read" on public.region_data for select to authenticated
+  using (public.is_admin() or region = public.my_region());
+drop policy if exists "data insert" on public.region_data;
+create policy "data insert" on public.region_data for insert to authenticated
+  with check (public.is_admin() or region = public.my_region());
+drop policy if exists "data update" on public.region_data;
+create policy "data update" on public.region_data for update to authenticated
+  using (public.is_admin() or region = public.my_region())
+  with check (public.is_admin() or region = public.my_region());
+
+drop policy if exists "log read" on public.region_log;
+create policy "log read" on public.region_log for select to authenticated
+  using (public.is_admin() or region = public.my_region());
+
+-- =====================================================================
+-- ПОСЛЕДНИЙ ШАГ (выполнить отдельно, после того как вы создали себе
+-- пользователя в Authentication -> Users): сделать себя администратором.
+-- Замените адрес на свой email и нажмите Run:
+--
+--   update public.profiles set is_admin = true where email = 'ваш@email.kz';
+-- =====================================================================

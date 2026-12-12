@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Животноводческие объекты по областям</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0f1418);--ink:light-dark(#101418,#eef2f5);--mut:light-dark(#5a6670,#9aa7b1);
+--line:light-dark(#e3e8ec,#26313a);--card:light-dark(#f5f7f9,#161e24);
+--sky:light-dark(#0087a8,#3cc3e0);--band:light-dark(#00708c,#0b3440);--gold:#ffd84a;
+--d:#0087a8;--f:#c77d1a;--p:#7a5bc4;--bad:light-dark(#b3261e,#ff8a80);--ok:light-dark(#1d7a3e,#7fd49a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Manrope,system-ui,sans-serif;overflow-x:clip}
+.scroll{overflow-x:auto}
+header{background:var(--band);color:#fff}
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+header .wrap{padding-top:28px;padding-bottom:0}
+h1{font-size:clamp(28px,4.5vw,46px);line-height:1.05;margin:0 0 8px;font-weight:800}
+header p{margin:0 0 20px;opacity:.88;max-width:62ch}
+nav{display:flex;gap:4px;flex-wrap:wrap}
+nav button{font:inherit;font-weight:700;border:0;background:transparent;color:#fff;opacity:.75;padding:12px 18px;min-height:44px;border-radius:10px 10px 0 0;cursor:pointer}
+nav button[aria-selected=true]{background:var(--bg);color:var(--ink);opacity:1}
+nav button:focus-visible,button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+main{padding:28px 0 60px}
+h2{font-size:24px;line-height:1.15;margin:0 0 14px}
+h3{font-size:18px;margin:28px 0 10px}
+.mut{color:var(--mut)}
+.small{font-size:14px}
+label{display:block;font-weight:700;margin-bottom:6px}
+select,input{font:inherit;font-size:16px;width:100%;padding:11px 12px;min-height:46px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:16px}
+.form{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:28px;align-items:start}
+@media(max-width:820px){.form{grid-template-columns:minmax(0,1fr)}}
+.field{background:var(--card);border-radius:14px;padding:16px;border-left:6px solid var(--c)}
+.field .row{display:flex;gap:8px;align-items:center}
+.field input{text-align:center;font-size:22px;font-weight:800}
+.step{font:inherit;font-size:22px;font-weight:700;width:48px;height:48px;flex:none;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.btn{font:inherit;font-weight:800;border:0;border-radius:12px;padding:14px 26px;min-height:48px;background:var(--gold);color:#101418;cursor:pointer}
+.btn[disabled]{opacity:.5;cursor:default}
+.btn2{font:inherit;font-weight:700;border:1.5px solid var(--line);border-radius:10px;padding:10px 16px;min-height:44px;background:var(--bg);color:var(--ink);cursor:pointer}
+.msg{margin-top:12px;font-weight:700;min-height:1.5em}
+.msg.ok{color:var(--ok)}.msg.bad{color:var(--bad)}
+.side{background:var(--card);border-radius:14px;padding:18px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:14px;margin-bottom:24px}
+.kpi{border-radius:14px;padding:18px;background:var(--card);border-top:6px solid var(--c)}
+.kpi b{display:block;font-size:clamp(34px,5vw,48px);line-height:1;font-weight:800;margin:6px 0}
+.kpi.hi{background:var(--gold);color:#101418;border-top-color:#101418}
+.bars{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:22px}
+.bar{display:grid;grid-template-columns:9.5em minmax(0,1fr) 3em;gap:8px;align-items:center;font-size:14px;margin:3px 0}
+.bar i{display:block;height:14px;border-radius:4px;background:var(--c)}
+.bar span:last-child{text-align:right;font-weight:700}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{padding:10px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{font-size:13px;color:var(--mut);font-weight:700}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+tfoot td{font-weight:800;border-top:2px solid var(--ink)}
+.tag{display:inline-block;font-size:13px;font-weight:700;padding:2px 8px;border-radius:99px}
+.tag.no{background:color-mix(in srgb,var(--bad) 15%,transparent);color:var(--bad)}
+.tag.old{background:color-mix(in srgb,var(--f) 18%,transparent);color:var(--f)}
+.tag.ok{background:color-mix(in srgb,var(--ok) 15%,transparent);color:var(--ok)}
+.tools{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:6px 0 12px}
+.note{padding:14px 16px;border-radius:12px;background:var(--card);margin-bottom:18px}
+[hidden]{display:none!important}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tfoot tr,.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:9em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:8.5em;margin-inline-start:-9em;white-space:normal;color:var(--mut)}.stack td:empty{display:none}.stack tr{border-bottom:1px solid var(--line)}.bar{grid-template-columns:8em minmax(0,1fr) 2.6em}}
+</style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+<style>
+.login{max-width:420px;margin:10px auto;background:var(--card);border-radius:16px;padding:24px}
+.login > div{margin-bottom:14px}
+.who{display:flex;gap:12px;align-items:center;flex-wrap:wrap;justify-content:space-between;margin-bottom:6px}
+header .who{color:#fff;opacity:.9;font-size:14px;margin:0 0 14px}
+header .who button{color:#fff;border-color:rgba(255,255,255,.5);background:transparent}
+.ulist select{min-height:40px;padding:6px 8px}
+.ulist input[type=checkbox]{width:22px;height:22px;min-height:0}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+<h1>Животноводческие объекты по областям</h1>
+<p>Сотрудники областей вносят актуальное количество объектов. Итоги по республике собираются автоматически.</p>
+<div class="who" id="who" hidden><span id="whoText"></span><button class="btn2" id="logout" type="button">Выйти</button></div>
+<nav role="tablist" id="nav" hidden>
+<button role="tab" id="t-form" aria-selected="true">Ввод данных</button>
+<button role="tab" id="t-admin" aria-selected="false" hidden>Итоги по республике</button>
+<button role="tab" id="t-users" aria-selected="false" hidden>Пользователи</button>
+</nav>
+<div style="height:14px" id="navgap"></div>
+</div></header>
+
+<main class="wrap">
+<div id="status" class="note" hidden></div>
+
+<section id="v-login" hidden>
+<form class="login" id="lf">
+<h2>Вход</h2>
+<div><label for="em">Email</label><input id="em" type="email" autocomplete="username" required></div>
+<div><label for="pw">Пароль</label><input id="pw" type="password" autocomplete="current-password" required></div>
+<button class="btn" type="submit" id="lbtn">Войти</button>
+<div class="msg" id="lmsg" role="status"></div>
+<p class="small mut">Логин и пароль выдаёт администратор.</p>
+</form>
+</section>
+
+<section id="v-noregion" hidden>
+<div class="note"><b>Вам ещё не назначена область.</b> Попросите администратора привязать ваш аккаунт к области, затем обновите страницу.</div>
+</section>
+
+<section id="v-form" hidden>
+<div class="form">
+<form id="f" autocomplete="off">
+<h2>Данные области</h2>
+<div style="margin-bottom:16px"><label for="reg">Область / город</label><select id="reg" required><option value="">— выберите —</option></select></div>
+<div class="grid" id="fields"></div>
+<div class="grid" style="margin-top:16px">
+<div><label for="person">ФИО ответственного</label><input id="person" maxlength="120" placeholder="Иванова А.Б."></div>
+<div><label for="phone">Телефон</label><input id="phone" maxlength="40" inputmode="tel" placeholder="+7 7__ ___ __ __"></div>
+</div>
+<div style="margin-top:16px"><label for="comment">Комментарий (необязательно)</label><input id="comment" maxlength="300"></div>
+<div style="margin-top:20px"><button class="btn" id="save" type="submit">Сохранить данные</button></div>
+<div class="msg" id="msg" role="status"></div>
+</form>
+<aside class="side">
+<h2 style="font-size:20px">Текущие данные в системе</h2>
+<div id="cur" class="mut">Выберите область, чтобы увидеть сохранённые данные.</div>
+<h3>История изменений области</h3>
+<div id="rhist" class="small mut">—</div>
+</aside>
+</div>
+</section>
+
+<section id="v-admin" hidden>
+<div class="tools" style="justify-content:space-between"><h2 style="margin:0">Итоги по Республике Казахстан</h2><button class="btn2" id="refresh" type="button">Обновить</button></div>
+<p class="mut small" id="sub"></p>
+<div class="kpis" id="kpis"></div>
+<h3>Распределение по областям</h3>
+<div class="bars" id="bars"></div>
+<h3>Сводная таблица</h3>
+<div class="tools"><button class="btn2" id="copy" type="button">Копировать таблицу для Excel</button><span class="small mut" id="copymsg"></span></div>
+<div class="scroll"><table class="stack" id="tbl"><thead><tr><th>Область</th><th class="n">МТФ</th><th class="n">Откорм. площадки</th><th class="n">Птицефабрики</th><th>Обновлено</th><th>Кто обновил</th></tr></thead><tbody></tbody><tfoot></tfoot></table></div>
+<h3>Журнал обновлений</h3>
+<div class="scroll"><table class="stack" id="log"><thead><tr><th>Дата и время</th><th>Область</th><th class="n">МТФ</th><th class="n">Откорм.</th><th class="n">Птицефабр.</th><th>Кто</th></tr></thead><tbody></tbody></table></div>
+</section>
+
+<section id="v-users" hidden>
+<h2>Пользователи и их области</h2>
+<p class="small mut">Новых сотрудников создавайте в Supabase: Authentication → Users → Add user (галочка «Auto Confirm User»). После этого обновите страницу: человек появится здесь, и вы выберете ему область.</p>
+<div class="scroll"><table class="stack ulist" id="users"><thead><tr><th>Email</th><th>Область</th><th>Админ</th><th></th></tr></thead><tbody></tbody></table></div>
+</section>
+</main>
+
+<script src="config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js"></script>
+<script>
+{
+const REGIONS=[["abai","Абайская область"],["akmola","Акмолинская область"],["aktobe","Актюбинская область"],["almaty-obl","Алматинская область"],["atyrau","Атырауская область"],["vko","Восточно-Казахстанская область"],["zhambyl","Жамбылская область"],["zhetysu","Жетысуская область"],["zko","Западно-Казахстанская область"],["karaganda","Карагандинская область"],["kostanay","Костанайская область"],["kyzylorda","Кызылординская область"],["mangystau","Мангистауская область"],["pavlodar","Павлодарская область"],["sko","Северо-Казахстанская область"],["turkistan","Туркестанская область"],["ulytau","Улытауская область"],["astana","г. Астана"],["almaty","г. Алматы"],["shymkent","г. Шымкент"]];
+const RN=Object.fromEntries(REGIONS);
+const F=[["dairy","Молочно-товарные фермы","var(--d)"],["feedlot","Откормочные площадки","var(--f)"],["poultry","Птицефабрики","var(--p)"]];
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const num=v=>v==null||v===''?'—':(+v).toLocaleString('ru-RU');
+const dt=t=>t?new Date(t).toLocaleString('ru-RU',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'}):'—';
+const short=n=>n.replace(' область',' обл.').replace('Восточно-Казахстанская','ВКО').replace('Западно-Казахстанская','ЗКО').replace('Северо-Казахстанская','СКО');
+const DAY=864e5;
+const VIEWS=['login','noregion','form','admin','users'];
+function show(v){for(const x of VIEWS)$('v-'+x).hidden=x!==v;for(const t of ['form','admin','users'])$('t-'+t).setAttribute('aria-selected',t===v)}
+function status(t){$('status').hidden=!t;$('status').textContent=t||''}
+
+if(!window.supabase||!window.SUPABASE_URL||/ВСТАВЬТЕ/.test(window.SUPABASE_URL)){status('Сайт ещё не подключён к Supabase: заполните файл config.js.');}
+else{
+const sb=window.supabase.createClient(window.SUPABASE_URL,window.SUPABASE_ANON_KEY);
+let me=null,profile=null,data={},logs=[],users=[];
+
+$('reg').insertAdjacentHTML('beforeend',REGIONS.map(([k,n])=>`<option value="${k}">${esc(n)}</option>`).join(''));
+$('fields').innerHTML=F.map(([k,n,c])=>`<div class="field" style="--c:${c}"><label for="i-${k}">${n}</label><div class="row"><button type="button" class="step" data-k="${k}" data-d="-1" aria-label="Уменьшить">−</button><input id="i-${k}" type="number" min="0" step="1" inputmode="numeric" value="0"><button type="button" class="step" data-k="${k}" data-d="1" aria-label="Увеличить">+</button></div></div>`).join('');
+$('fields').addEventListener('click',e=>{const b=e.target.closest('.step');if(!b)return;const i=$('i-'+b.dataset.k);i.value=Math.max(0,(parseInt(i.value)||0)+ +b.dataset.d)});
+
+$('lf').addEventListener('submit',async e=>{
+  e.preventDefault();$('lbtn').disabled=true;$('lmsg').className='msg';$('lmsg').textContent='Вход…';
+  const {error}=await sb.auth.signInWithPassword({email:$('em').value.trim(),password:$('pw').value});
+  $('lbtn').disabled=false;
+  if(error){$('lmsg').className='msg bad';$('lmsg').textContent='Неверный email или пароль.';return}
+  $('lmsg').textContent='';start();
+});
+$('logout').onclick=async()=>{await sb.auth.signOut();location.reload()};
+$('t-form').onclick=()=>show('form');
+$('t-admin').onclick=()=>{show('admin');loadAll()};
+$('t-users').onclick=()=>{show('users');loadUsers()};
+$('refresh').onclick=()=>loadAll();
+
+async function start(){
+  const {data:{session}}=await sb.auth.getSession();
+  if(!session){show('login');$('who').hidden=$('nav').hidden=true;return}
+  me=session.user;
+  const {data:p,error}=await sb.from('profiles').select('*').eq('id',me.id).maybeSingle();
+  if(error){status('Ошибка загрузки профиля: '+error.message);return}
+  profile=p||{is_admin:false,region:null};
+  $('who').hidden=false;$('whoText').textContent=me.email+(profile.is_admin?' · администратор':profile.region?' · '+(RN[profile.region]||profile.region):'');
+  if(!profile.is_admin&&!profile.region){show('noregion');return}
+  $('nav').hidden=false;$('navgap').hidden=true;
+  $('t-admin').hidden=$('t-users').hidden=!profile.is_admin;
+  if(!profile.is_admin){$('reg').value=profile.region;$('reg').disabled=true}
+  await loadAll();
+  loadIntoInputs();
+  show(profile.is_admin?'admin':'form');
+}
+
+async function loadAll(){
+  const [a,b]=await Promise.all([sb.from('region_data').select('*'),sb.from('region_log').select('*').order('at',{ascending:false}).limit(300)]);
+  if(a.error||b.error){status('Не удалось загрузить данные: '+(a.error||b.error).message);return}
+  status('');data={};for(const r of a.data)data[r.region]=r;logs=b.data;
+  fillForm();renderAdmin();
+}
+
+function fillForm(){
+  const r=$('reg').value,d=data[r];
+  if(!r){$('cur').textContent='Выберите область, чтобы увидеть сохранённые данные.';$('rhist').textContent='—';return}
+  if(d){
+    $('cur').innerHTML=F.map(([k,n,c])=>`<div class="bar" style="--c:${c};grid-template-columns:minmax(0,1fr) auto"><span>${n}</span><span>${num(d[k])}</span></div>`).join('')+
+    `<p class="small" style="margin:12px 0 0">Обновлено: <b>${esc(dt(d.updated_at))}</b><br>Ответственный: ${esc(d.person||'—')}${d.phone?', '+esc(d.phone):''}<br>Аккаунт: ${esc(d.updated_by_email||'—')}</p>`;
+  }else $('cur').innerHTML='<span class="tag no">Данные ещё не вносились</span>';
+  const h=logs.filter(l=>l.region===r).slice(0,8);
+  $('rhist').innerHTML=h.length?h.map(l=>`<div style="padding:6px 0;border-bottom:1px solid var(--line)"><b>${esc(dt(l.at))}</b> — МТФ ${num(l.dairy)}, откорм ${num(l.feedlot)}, птицефабр. ${num(l.poultry)}<br>${esc(l.person||l.by_email||'')}</div>`).join(''):'Изменений пока нет.';
+}
+function loadIntoInputs(){
+  const d=data[$('reg').value];
+  for(const [k] of F)$('i-'+k).value=d?d[k]??0:0;
+  if(d){$('person').value=d.person||'';$('phone').value=d.phone||''}
+  $('comment').value='';
+}
+$('reg').addEventListener('change',()=>{$('msg').textContent='';loadIntoInputs();fillForm()});
+
+$('f').addEventListener('submit',async e=>{
+  e.preventDefault();
+  const m=$('msg');m.className='msg';
+  const r=$('reg').value;
+  if(!r){m.className='msg bad';m.textContent='Выберите область.';return}
+  const v={};for(const [k,n] of F){const x=$('i-'+k).value.trim();if(!/^\d+$/.test(x)){m.className='msg bad';m.textContent='Проверьте поле «'+n+'»: нужно целое число от 0.';return}v[k]=+x}
+  const person=$('person').value.trim();
+  if(!person){m.className='msg bad';m.textContent='Укажите ФИО ответственного.';return}
+  $('save').disabled=true;m.textContent='Сохранение…';
+  const {error}=await sb.from('region_data').upsert({region:r,...v,person,phone:$('phone').value.trim(),comment:$('comment').value.trim()});
+  $('save').disabled=false;
+  if(error){m.className='msg bad';m.textContent=/row-level|policy/i.test(error.message)?'Нет прав на запись по этой области.':'Не удалось сохранить: '+error.message;return}
+  m.className='msg ok';m.textContent='Сохранено '+dt(Date.now())+'. Спасибо!';$('comment').value='';
+  await loadAll();
+});
+
+function renderAdmin(){
+  if(!profile?.is_admin)return;
+  const rows=REGIONS.map(([k,n])=>({k,n,d:data[k]}));
+  const tot=Object.fromEntries(F.map(([k])=>[k,rows.reduce((s,r)=>s+(+r.d?.[k]||0),0)]));
+  const now=Date.now(),age=d=>now-new Date(d.updated_at).getTime();
+  const filled=rows.filter(r=>r.d).length,stale=rows.filter(r=>r.d&&age(r.d)>30*DAY).length;
+  const last=rows.reduce((m,r)=>r.d&&r.d.updated_at>m?r.d.updated_at:m,'');
+  $('sub').textContent=`Данные сдали ${filled} из ${REGIONS.length} регионов${stale?`, у ${stale} данные старше 30 дней`:''}. Последнее обновление: ${dt(last)}.`;
+  $('kpis').innerHTML=F.map(([k,n,c])=>`<div class="kpi" style="--c:${c}"><span>${n}</span><b>${num(tot[k])}</b><span class="small mut">по республике</span></div>`).join('')+
+   `<div class="kpi hi"><span>Регионов сдали данные</span><b>${filled} / ${REGIONS.length}</b><span class="small">${REGIONS.length-filled?'не сдали: '+(REGIONS.length-filled):'все регионы сдали'}</span></div>`;
+  $('bars').innerHTML=F.map(([k,n,c])=>{
+    const s=[...rows].sort((a,b)=>(+b.d?.[k]||0)-(+a.d?.[k]||0)),mx=Math.max(1,...s.map(r=>+r.d?.[k]||0));
+    return `<div style="--c:${c}"><b>${n}</b>${s.map(r=>`<div class="bar"><span>${esc(short(r.n))}</span><span><i style="width:${(+r.d?.[k]||0)/mx*100}%"></i></span><span>${r.d?num(r.d[k]):'—'}</span></div>`).join('')}</div>`}).join('');
+  $('tbl').tBodies[0].innerHTML=rows.map(r=>{const d=r.d;const st=!d?'<span class="tag no">не сдано</span>':`<span class="tag ${age(d)>30*DAY?'old':'ok'}">${esc(dt(d.updated_at))}</span>`;
+    return `<tr><td><b>${esc(r.n)}</b></td><td class="n">${d?num(d.dairy):'—'}</td><td class="n">${d?num(d.feedlot):'—'}</td><td class="n">${d?num(d.poultry):'—'}</td><td>${st}</td><td>${d?esc(d.person||'—')+(d.phone?'<br><span class="small mut">'+esc(d.phone)+'</span>':'')+'<br><span class="small mut">'+esc(d.updated_by_email||'')+'</span>':''}</td></tr>`}).join('');
+  $('tbl').tFoot.innerHTML=`<tr><td>Итого по республике</td><td class="n">${num(tot.dairy)}</td><td class="n">${num(tot.feedlot)}</td><td class="n">${num(tot.poultry)}</td><td></td><td></td></tr>`;
+  $('log').tBodies[0].innerHTML=logs.length?logs.slice(0,100).map(l=>`<tr><td>${esc(dt(l.at))}</td><td>${esc(RN[l.region]||l.region)}</td><td class="n">${num(l.dairy)}</td><td class="n">${num(l.feedlot)}</td><td class="n">${num(l.poultry)}</td><td>${esc(l.person||'—')}<br><span class="small mut">${esc(l.by_email||'')}</span></td></tr>`).join(''):'<tr><td colspan="6" class="mut">Обновлений пока нет.</td></tr>';
+}
+
+$('copy').onclick=async()=>{
+  const lines=[['Область','МТФ','Откормочные площадки','Птицефабрики','Обновлено','Ответственный','Телефон'].join('\t')];
+  const t={dairy:0,feedlot:0,poultry:0};
+  for(const [k,n] of REGIONS){const d=data[k];if(d)for(const f in t)t[f]+=+d[f]||0;lines.push([n,d?.dairy??'',d?.feedlot??'',d?.poultry??'',d?dt(d.updated_at):'не сдано',d?.person||'',d?.phone||''].join('\t'))}
+  lines.push(['Итого по республике',t.dairy,t.feedlot,t.poultry,'','',''].join('\t'));
+  try{await navigator.clipboard.writeText(lines.join('\n'));$('copymsg').textContent='Скопировано — вставьте в Excel (Ctrl+V).'}catch(e){$('copymsg').textContent='Браузер не разрешил копирование.'}
+};
+
+async function loadUsers(){
+  const {data:u,error}=await sb.from('profiles').select('*').order('email');
+  if(error){status('Не удалось загрузить пользователей: '+error.message);return}
+  users=u;
+  const opts=r=>'<option value="">— не назначена —</option>'+REGIONS.map(([k,n])=>`<option value="${k}"${k===r?' selected':''}>${esc(n)}</option>`).join('');
+  $('users').tBodies[0].innerHTML=users.map(x=>`<tr data-id="${esc(x.id)}"><td>${esc(x.email)}</td><td><select class="ur" aria-label="Область">${opts(x.region)}</select></td><td><input type="checkbox" class="ua" aria-label="Администратор"${x.is_admin?' checked':''}${x.id===me.id?' disabled':''}></td><td class="small us"></td></tr>`).join('')||'<tr><td colspan="4" class="mut">Пользователей пока нет.</td></tr>';
+}
+$('users').addEventListener('change',async e=>{
+  const tr=e.target.closest('tr');if(!tr)return;
+  const s=tr.querySelector('.us');s.textContent='Сохранение…';
+  const {error}=await sb.from('profiles').update({region:tr.querySelector('.ur').value||null,is_admin:tr.querySelector('.ua').checked}).eq('id',tr.dataset.id);
+  s.textContent=error?'Ошибка: '+error.message:'Сохранено';
+});
+
+start();
+}
+}
+</script>
+</body>
+</html>
