@@ -28,10 +28,20 @@ $('reg').insertAdjacentHTML('beforeend',REGIONS.map(([k,n])=>`<option value="${k
 $('dreg').innerHTML='<option value="">Республика Казахстан</option>'+REGIONS.map(([k,n])=>`<option value="${k}">${esc(n)}</option>`).join('');
 $('mseg').innerHTML=M.map(([k,n,c])=>`<button type="button" data-m="${k}" style="--mc:${c}" aria-pressed="${k===metric}">${n}</button>`).join('');
 const ST={active:'Действующий',building:'Строится',idle:'Не работает'};
-const KN=Object.fromEntries(F.map(f=>[f[0],f])),capUnit=k=>k==='poultry'?'Мощность, тыс. голов птицы':k==='feedlot'?'Мощность, голов (единовременно)':'Поголовье КРС, голов';
+const KN=Object.fromEntries(F.map(f=>[f[0],f])),DIR={egg:'яичное',meat:'мясное'};
+const n0=v=>v==null||v===''?'':num(v);
+const capText=o=>o.kind==='poultry'?(o.direction==='egg'?(o.eggs!=null?num(o.eggs)+' шт. яиц/год':''):(o.tons!=null?num(o.tons)+' т мяса/год':'')):(o.tons!=null?num(o.tons)+(o.kind==='dairy'?' т молока/год':' т мяса/год'):'');
+const kindBadge=o=>`<span class="kd" style="--c:${KN[o.kind][3]}">${KN[o.kind][2]}</span>${o.kind==='poultry'&&o.direction?` <span class="small mut">${DIR[o.direction]}</span>`:''}`;
 $('kindseg').innerHTML=F.map(([k,n,s,c],i)=>`<label style="--c:${c}"><input type="radio" name="kind" value="${k}"${i?'':' checked'}> ${s} <span class="small mut">${n}</span></label>`).join('');
-$('kindseg').addEventListener('change',()=>{$('o-cap-l').textContent=capUnit(kindVal())});
 const kindVal=()=>(document.querySelector('input[name=kind]:checked')||{}).value||'dairy';
+const dirVal=()=>(document.querySelector('input[name=dir]:checked')||{}).value||'egg';
+function applyKind(){
+  const k=kindVal(),p=k==='poultry',egg=p&&dirVal()==='egg';
+  $('w-dir').hidden=!p;$('w-heads').hidden=p;$('w-tons').hidden=egg;$('w-eggs').hidden=!egg;
+  $('o-heads-l').textContent=k==='dairy'?'Поголовье КРС, голов':'Поголовье на откорме (единовременно), голов';
+  $('o-tons-l').textContent=k==='dairy'?'Проектная мощность по молоку, тонн в год':k==='feedlot'?'Проектная мощность, тонн мяса в год':'Мощность, тонн мяса в год';
+}
+$('kindseg').addEventListener('change',applyKind);$('w-dir').addEventListener('change',applyKind);applyKind();
 
 /* ---------- map ---------- */
 const NS='http://www.w3.org/2000/svg',svg=$('map'),MW=KZMAP.w,MH=KZMAP.h;
@@ -88,7 +98,21 @@ $('dreg').onchange=()=>select($('dreg').value);
 $('mseg').onclick=e=>{const b=e.target.closest('button');if(!b)return;setMetric(b.dataset.m)};
 function setMetric(m){metric=m;for(const b of $('mseg').children)b.setAttribute('aria-pressed',b.dataset.m===m);renderDash()}
 
-const capTot=(r,k)=>farms.filter(o=>(!r||o.region===r)&&o.kind===k).reduce((t,o)=>t+(o.capacity||0),0);
+const sumF=(r,f,cond)=>farms.filter(o=>(!r||o.region===r)&&cond(o)).reduce((t,o)=>t+(+o[f]||0),0);
+function kpiCap(r,k){
+  const L=[];
+  if(k==='poultry'){
+    const ne=farms.filter(o=>(!r||o.region===r)&&o.kind==='poultry'&&o.direction==='egg').length,nm=farms.filter(o=>(!r||o.region===r)&&o.kind==='poultry'&&o.direction==='meat').length;
+    const e=sumF(r,'eggs',o=>o.kind==='poultry'&&o.direction==='egg'),t=sumF(r,'tons',o=>o.kind==='poultry'&&o.direction==='meat');
+    if(ne)L.push(`яичных ${ne}${e?': '+num(Math.round(e/1e5)/10)+' млн шт./год':''}`);
+    if(nm)L.push(`мясных ${nm}${t?': '+num(Math.round(t))+' т/год':''}`);
+  }else{
+    const hd=sumF(r,'heads',o=>o.kind===k),t=sumF(r,'tons',o=>o.kind===k);
+    if(hd)L.push('поголовье: '+num(hd)+' гол.');
+    if(t)L.push((k==='dairy'?'молоко: ':'мясо: ')+num(Math.round(t))+' т/год');
+  }
+  return L.map(x=>'<br>'+x).join('');
+}
 function renderDash(){
   if(!canAll())return;
   const T=totals(),d=sel?data[sel]:null,now=Date.now();
@@ -96,7 +120,7 @@ function renderDash(){
   const last=REGIONS.reduce((m,[k])=>data[k]&&data[k].updated_at>m?data[k].updated_at:m,'');
   $('upd').textContent='Последнее обновление: '+dt(last);
   const src=sel?d:T;
-  $('kpis').innerHTML=F.map(([k,n,,c])=>`<button type="button" class="kpi" data-m="${k}" style="--c:${c}" aria-pressed="${metric===k}"><span>${n}</span><b>${sel&&!d?'—':num(val(src,k))}</b><small>${sel?(d&&T[k]?Math.round(val(d,k)/T[k]*100)+'% от РК':'нет данных'):'хозяйств по республике'}${capTot(sel,k)?'<br>'+(k==='poultry'?'мощность':'поголовье')+': '+num(capTot(sel,k))+(k==='poultry'?' тыс.':'')+' гол.':''}</small></button>`).join('')+
+  $('kpis').innerHTML=F.map(([k,n,,c])=>`<button type="button" class="kpi" data-m="${k}" style="--c:${c}" aria-pressed="${metric===k}"><span>${n}</span><b>${sel&&!d?'—':num(val(src,k))}</b><small>${sel?(d&&T[k]?Math.round(val(d,k)/T[k]*100)+'% от РК':'нет данных'):'хозяйств по республике'}${kpiCap(sel,k)}</small></button>`).join('')+
     (sel?`<div class="kpi st"><span>Обновлено</span><b style="font-size:24px">${d?esc(dd(d.updated_at)):'—'}</b><small>${d?(now-new Date(d.updated_at)>30*DAY?'данные старше 30 дней':esc(d.person||'')):'регион ещё не сдал данные'}</small></div>`
         :`<div class="kpi st"><span>Регионов сдали данные</span><b>${filled} / ${REGIONS.length}</b><small>${REGIONS.length-filled?'не сдали: '+(REGIONS.length-filled):'все регионы сдали'}</small></div>`);
   drawMap();renderSide();renderTable();renderLog();
@@ -147,18 +171,18 @@ function renderLog(){
   $('log').tBodies[0].innerHTML=L2.length?L2.map(l=>`<tr><td>${esc(dt(l.at))}</td><td>${esc(RS[l.region]||l.region)}</td><td>${logText(l)}</td><td>${esc(l.person||'—')}<br><span class="small mut">${esc(l.phone||'')} ${esc(login(l.by_email))}</span></td></tr>`).join(''):'<tr><td colspan="4" class="mut">Изменений пока нет.</td></tr>';
   renderObjs();
 }
-function objRow(o,withRegion){return `<tr>${withRegion?`<td>${esc(RS[o.region]||o.region)}</td>`:''}<td>${esc(o.district)}</td><td><span class="kd" style="--c:${KN[o.kind][3]}">${KN[o.kind][2]}</span></td><td><b>${esc(o.name)}</b></td><td>${esc(o.bin||'—')}</td><td class="n">${o.capacity==null?'—':num(o.capacity)}</td><td>${esc(ST[o.status]||o.status)}</td><td>${o.commissioned?esc(dd(o.commissioned)):'—'}</td><td class="small">${esc(dd(o.updated_at))}</td></tr>`}
+function objRow(o,withRegion){return `<tr>${withRegion?`<td>${esc(RS[o.region]||o.region)}</td>`:''}<td>${esc(o.district)}</td><td>${kindBadge(o)}</td><td><b>${esc(o.name)}</b></td><td>${esc(o.bin||'—')}</td><td class="n">${o.heads==null?'—':num(o.heads)}</td><td class="n">${esc(capText(o))||'—'}</td><td>${esc(ST[o.status]||o.status)}</td><td>${o.commissioned?esc(dd(o.commissioned)):'—'}</td><td class="small">${esc(dd(o.updated_at))}</td></tr>`}
 const match=(o,q)=>!q||[o.district,o.name,o.bin,RN[o.region]].some(x=>String(x||'').toLowerCase().includes(q));
 function curObjs(){const q=$('objq').value.trim().toLowerCase();return farms.filter(o=>(!sel||o.region===sel)&&(metric==='sum'||o.kind===metric)&&match(o,q)).sort((a,b)=>(RN[a.region]||'').localeCompare(RN[b.region]||'','ru')||a.district.localeCompare(b.district,'ru')||a.kind.localeCompare(b.kind)||a.name.localeCompare(b.name,'ru'))}
 function renderObjs(){
   const list=curObjs();
   $('objTitle').textContent=`Хозяйства: ${sel?RN[sel]:'вся республика'}${metric==='sum'?'':' · '+M.find(m=>m[0]===metric)[1]} (${list.length})`;
-  $('objs').tBodies[0].innerHTML=list.length?list.slice(0,1000).map(o=>objRow(o,true)).join(''):'<tr><td colspan="9" class="mut">Хозяйств не найдено.</td></tr>';
+  $('objs').tBodies[0].innerHTML=list.length?list.slice(0,1000).map(o=>objRow(o,true)).join(''):'<tr><td colspan="10" class="mut">Хозяйств не найдено.</td></tr>';
 }
 $('objq').addEventListener('input',renderObjs);
 $('copyObj').onclick=async()=>{
-  const rows=[['Регион','Район','Вид','Наименование','БИН','Поголовье / мощность','Статус','Дата ввода','Обновлено','Заполнял','Телефон'].join('\t')];
-  for(const o of curObjs())rows.push([RN[o.region]||o.region,o.district,KN[o.kind][1],o.name,o.bin?'="'+o.bin+'"':'',o.capacity??'',ST[o.status]||o.status,o.commissioned?dd(o.commissioned):'',dt(o.updated_at),o.person||'',o.phone||''].join('\t'));
+  const rows=[['Регион','Район','Вид','Направление','Наименование','БИН','Поголовье, гол.','Мощность, т/год','Мощность, шт. яиц/год','Статус','Дата ввода','Обновлено','Заполнял','Телефон'].join('\t')];
+  for(const o of curObjs())rows.push([RN[o.region]||o.region,o.district,KN[o.kind][1],DIR[o.direction]||'',o.name,o.bin?'="'+o.bin+'"':'',o.heads??'',o.tons!=null?String(o.tons).replace('.',','):'',o.eggs??'',ST[o.status]||o.status,o.commissioned?dd(o.commissioned):'',dt(o.updated_at),o.person||'',o.phone||''].join('\t'));
   try{await navigator.clipboard.writeText(rows.join('\n'));$('copyObjMsg').textContent='Скопировано, вставьте в Excel (Ctrl+V).'}catch(e){$('copyObjMsg').textContent='Браузер не разрешил копирование.'}
 };
 
@@ -234,8 +258,8 @@ async function loadAll(){
   status('');farms=a.data.filter(o=>RN[o.region]&&KN[o.kind]);logs=b.data;
   data={};
   for(const o of farms){
-    const d=data[o.region]||(data[o.region]={region:o.region,dairy:0,feedlot:0,poultry:0,cap:{dairy:0,feedlot:0,poultry:0},updated_at:'',person:'',phone:'',updated_by_email:''});
-    d[o.kind]++;d.cap[o.kind]+=o.capacity||0;
+    const d=data[o.region]||(data[o.region]={region:o.region,dairy:0,feedlot:0,poultry:0,updated_at:'',person:'',phone:'',updated_by_email:''});
+    d[o.kind]++;
     if(o.updated_at>d.updated_at){d.updated_at=o.updated_at;d.person=o.person;d.phone=o.phone;d.updated_by_email=o.updated_by_email}
   }
   fillForm();renderDash();
@@ -261,12 +285,12 @@ function renderMine(){
   if(!mine.length){$('mylist').innerHTML='<p class="mut">'+(q?'Ничего не найдено.':'Пока ничего не внесено. Заполните форму выше и нажмите «Добавить хозяйство».')+'</p>';return}
   const by={};for(const o of mine)(by[o.district]||(by[o.district]=[])).push(o);
   $('mylist').classList.remove('mut');
-  $('mylist').innerHTML=Object.keys(by).sort((a,b)=>a.localeCompare(b,'ru')).map(d=>`<div class="dgroup"><h4>${esc(d)} <span class="small mut">(${by[d].length})</span></h4><div class="scroll"><table class="stack"><thead><tr><th>Вид</th><th>Наименование</th><th>БИН</th><th class="n">Поголовье / мощность</th><th>Статус</th><th>Дата ввода</th><th></th></tr></thead><tbody>${by[d].sort((a,b)=>a.kind.localeCompare(b.kind)||a.name.localeCompare(b.name,'ru')).map(o=>`<tr><td><span class="kd" style="--c:${KN[o.kind][3]}">${KN[o.kind][2]}</span></td><td><b>${esc(o.name)}</b></td><td>${esc(o.bin||'—')}</td><td class="n">${o.capacity==null?'—':num(o.capacity)}</td><td>${esc(ST[o.status]||o.status)}</td><td>${o.commissioned?esc(dd(o.commissioned)):'—'}</td><td style="white-space:nowrap"><button type="button" class="rowbtn" data-edit="${o.id}">Изменить</button> <button type="button" class="rowbtn del" data-del="${o.id}">Удалить</button></td></tr>`).join('')}</tbody></table></div></div>`).join('');
+  $('mylist').innerHTML=Object.keys(by).sort((a,b)=>a.localeCompare(b,'ru')).map(d=>`<div class="dgroup"><h4>${esc(d)} <span class="small mut">(${by[d].length})</span></h4><div class="scroll"><table class="stack"><thead><tr><th>Вид</th><th>Наименование</th><th>БИН</th><th class="n">Поголовье, гол.</th><th class="n">Мощность</th><th>Статус</th><th>Дата ввода</th><th></th></tr></thead><tbody>${by[d].sort((a,b)=>a.kind.localeCompare(b.kind)||a.name.localeCompare(b.name,'ru')).map(o=>`<tr><td>${kindBadge(o)}</td><td><b>${esc(o.name)}</b></td><td>${esc(o.bin||'—')}</td><td class="n">${o.heads==null?'—':num(o.heads)}</td><td class="n">${esc(capText(o))||'—'}</td><td>${esc(ST[o.status]||o.status)}</td><td>${o.commissioned?esc(dd(o.commissioned)):'—'}</td><td style="white-space:nowrap"><button type="button" class="rowbtn" data-edit="${o.id}">Изменить</button> <button type="button" class="rowbtn del" data-del="${o.id}">Удалить</button></td></tr>`).join('')}</tbody></table></div></div>`).join('');
 }
 $('myq').addEventListener('input',renderMine);
 function resetForm(keepDistrict){
   const d=$('o-district').value;editId=null;
-  for(const id of ['o-name','o-bin','o-cap','o-date'])$(id).value='';
+  for(const id of ['o-name','o-bin','o-heads','o-tons','o-eggs','o-date'])$(id).value='';
   $('o-status').value='active';if(!keepDistrict)$('o-district').value='';else $('o-district').value=d;
   $('ftitle').textContent='Добавить хозяйство';$('save').textContent='Добавить хозяйство';$('cancelEdit').hidden=true;
 }
@@ -274,8 +298,8 @@ $('cancelEdit').onclick=()=>{resetForm(false);$('msg').textContent=''};
 $('mylist').addEventListener('click',async e=>{
   const ed=e.target.closest('[data-edit]'),dl=e.target.closest('[data-del]');
   if(ed){const o=farms.find(x=>x.id==ed.dataset.edit);if(!o)return;editId=o.id;
-    document.querySelector(`input[name=kind][value=${o.kind}]`).checked=true;$('kindseg').dispatchEvent(new Event('change'));
-    $('o-district').value=o.district;$('o-name').value=o.name;$('o-bin').value=o.bin||'';$('o-cap').value=o.capacity??'';$('o-status').value=o.status;$('o-date').value=o.commissioned||'';
+    document.querySelector(`input[name=kind][value=${o.kind}]`).checked=true;if(o.direction)document.querySelector(`input[name=dir][value=${o.direction}]`).checked=true;applyKind();
+    $('o-district').value=o.district;$('o-name').value=o.name;$('o-bin').value=o.bin||'';$('o-heads').value=o.heads??'';$('o-tons').value=o.tons!=null?String(o.tons).replace('.',','):'';$('o-eggs').value=o.eggs??'';$('o-status').value=o.status;$('o-date').value=o.commissioned||'';
     $('ftitle').textContent='Изменить хозяйство';$('save').textContent='Сохранить изменения';$('cancelEdit').hidden=false;$('msg').textContent='';
     $('f').scrollIntoView({behavior:'smooth',block:'start'});$('o-name').focus({preventScroll:true});return}
   if(dl){const o=farms.find(x=>x.id==dl.dataset.del);if(!o)return;
@@ -295,14 +319,19 @@ $('f').addEventListener('submit',async e=>{
   const person=$('person').value.trim(),phone=$('phone').value.trim();
   if(!person)return bad('Укажите фамилию и имя заполняющего (вверху страницы).','person');
   if(!phone)return bad('Укажите номер телефона (вверху страницы).','phone');
-  const district=$('o-district').value.trim(),name=$('o-name').value.trim(),bin=$('o-bin').value.replace(/\s/g,''),cap=$('o-cap').value.trim();
+  const district=$('o-district').value.trim(),name=$('o-name').value.trim(),bin=$('o-bin').value.replace(/\s/g,'');
   if(!district)return bad('Укажите район.','o-district');
   if(!name)return bad('Укажите наименование хозяйства.','o-name');
   if(bin&&!/^\d{12}$/.test(bin))return bad('БИН должен состоять из 12 цифр.','o-bin');
-  if(cap&&!/^\d+$/.test(cap))return bad('Поголовье / мощность: целое число от 0.','o-cap');
+  const k=kindVal(),dir=k==='poultry'?dirVal():null,egg=dir==='egg';
+  const sp=id=>$(id).value.replace(/[\s\u00a0]/g,'');
+  const heads=k==='poultry'?'':sp('o-heads'),tons=egg?'':sp('o-tons').replace(',','.'),eggs=egg?sp('o-eggs'):'';
+  if(heads&&!/^\d+$/.test(heads))return bad('Поголовье: целое число голов.','o-heads');
+  if(tons&&!/^\d+(\.\d{1,2})?$/.test(tons))return bad('Мощность в тоннах: число, например 1200 или 1200,5.','o-tons');
+  if(eggs&&!/^\d+$/.test(eggs))return bad('Мощность: целое число штук яиц в год.','o-eggs');
   const dup=farms.find(o=>o.region===r&&o.id!==editId&&((bin&&o.bin===bin&&o.kind===kindVal())||(o.name.toLowerCase()===name.toLowerCase()&&o.district.toLowerCase()===district.toLowerCase()&&o.kind===kindVal())));
   if(dup&&!confirm(`Похожее хозяйство уже есть: «${dup.name}» (${dup.district}). Всё равно сохранить?`))return;
-  const row={region:r,district,kind:kindVal(),name,bin:bin||null,capacity:cap===''?null:+cap,status:$('o-status').value,commissioned:$('o-date').value||null,person,phone};
+  const row={region:r,district,kind:k,direction:dir,name,bin:bin||null,heads:heads===''?null:+heads,tons:tons===''?null:+tons,eggs:eggs===''?null:+eggs,status:$('o-status').value,commissioned:$('o-date').value||null,person,phone};
   localStorage.setItem('f-person',person);localStorage.setItem('f-phone',phone);
   $('save').disabled=true;m.className='msg';m.textContent='Сохранение…';
   const {error}=editId?await sb.from('farms').update(row).eq('id',editId):await sb.from('farms').insert(row);

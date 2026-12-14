@@ -180,3 +180,6 @@ create policy "log read" on public.region_log for select to authenticated
 --   bin 12 цифр, capacity, status active|building|idle, commissioned date,
 --   person, phone, created_at, updated_at, updated_by, updated_by_email);
 -- RLS: чтение — админ/руководство или своя область; запись — админ или своя область.
+-- Миграция farms_capacity_fields: capacity -> heads (поголовье, голов);
+-- tons (мощность, тонн в год: молоко для МТФ, мясо для откорма и мясных ПФ);
+-- eggs (мощность яичных ПФ, штук в год); direction (egg|meat, только для ПФ).
