@@ -324,7 +324,7 @@ $('f').addEventListener('submit',async e=>{
   if(!name)return bad('Укажите наименование хозяйства.','o-name');
   if(bin&&!/^\d{12}$/.test(bin))return bad('БИН должен состоять из 12 цифр.','o-bin');
   const k=kindVal(),dir=k==='poultry'?dirVal():null,egg=dir==='egg';
-  const sp=id=>$(id).value.replace(/[\s\u00a0]/g,'');
+  const sp=id=>$(id).value.replace(/[\s ]/g,'');
   const heads=k==='poultry'?'':sp('o-heads'),tons=egg?'':sp('o-tons').replace(',','.'),eggs=egg?sp('o-eggs'):'';
   if(heads&&!/^\d+$/.test(heads))return bad('Поголовье: целое число голов.','o-heads');
   if(tons&&!/^\d+(\.\d{1,2})?$/.test(tons))return bad('Мощность в тоннах: число, например 1200 или 1200,5.','o-tons');
