@@ -25,7 +25,7 @@ button,select,input{font:inherit;color:inherit}
 nav{display:flex;gap:2px;flex-wrap:wrap;width:100%;margin-top:10px}
 nav button{border:0;background:transparent;color:#fff;opacity:.7;font-weight:700;padding:10px 16px;min-height:44px;border-radius:10px 10px 0 0;cursor:pointer}
 nav button[aria-selected=true]{background:var(--bg);color:var(--ink);opacity:1}
-main{padding:18px 0 50px}
+main.wrap{padding-top:18px;padding-bottom:50px}
 :focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .card{background:var(--card);border-radius:14px;padding:16px;border:1px solid var(--line)}
 h2{font-size:20px;line-height:1.2;margin:0 0 10px}
@@ -122,6 +122,12 @@ label{display:block;font-weight:700;margin-bottom:6px}
 .msg{margin-top:10px;font-weight:700;min-height:1.5em}
 .msg.ok{color:var(--ok)}.msg.bad{color:var(--bad)}
 .login{max-width:420px;margin:30px auto}
+.authtabs{display:flex;gap:4px;margin-bottom:-18px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:4px}
+.authtabs button{flex:1;border:0;background:transparent;border-radius:9px;padding:10px;min-height:44px;font-weight:800;cursor:pointer;color:var(--mut)}
+.authtabs button[aria-selected=true]{background:var(--top);color:#fff}
+.link{border:0;background:none;padding:0;color:var(--d);font-weight:700;text-decoration:underline;cursor:pointer}
+.badge{display:inline-block;min-width:20px;padding:0 6px;border-radius:99px;background:var(--gold);color:#101418;font-size:12px;line-height:20px;text-align:center}
+.ok2{border:0;border-radius:8px;padding:6px 12px;min-height:36px;background:var(--ok);color:#fff;font-weight:800;cursor:pointer}
 .login > div{margin-bottom:14px}
 .ulist select{min-height:40px;padding:6px 8px;border-radius:8px;border:1.5px solid var(--line);background:var(--card)}
 .ulist input{width:22px;height:22px}
@@ -137,27 +143,40 @@ footer{font-size:12px;color:var(--mut);padding:20px 0}
 <nav role="tablist" id="nav" hidden>
 <button role="tab" id="t-dash" aria-selected="false" hidden>Дашборд</button>
 <button role="tab" id="t-form" aria-selected="false">Ввод данных</button>
-<button role="tab" id="t-users" aria-selected="false" hidden>Пользователи</button>
+<button role="tab" id="t-users" aria-selected="false" hidden>Пользователи <span class="badge" id="pend" hidden></span></button>
 </nav>
-<div style="height:12px" id="navgap"></div>
+<div style="height:12px;width:100%" id="navgap"></div>
 </div></header>
 
 <main class="wrap">
 <div id="status" class="note" hidden></div>
 
 <section id="v-login" hidden>
+<div class="login authtabs" role="tablist"><button type="button" role="tab" id="a-in" aria-selected="true">Вход</button><button type="button" role="tab" id="a-up" aria-selected="false">Регистрация</button></div>
 <form class="card login" id="lf">
 <h2>Вход</h2>
 <div><label for="em">Email</label><input class="fin" id="em" type="email" autocomplete="username" required></div>
 <div><label for="pw">Пароль</label><input class="fin" id="pw" type="password" autocomplete="current-password" required></div>
 <button class="btn" type="submit" id="lbtn">Войти</button>
 <div class="msg" id="lmsg" role="status"></div>
-<p class="small mut">Логин и пароль выдаёт администратор.</p>
+<p class="small mut">Нет аккаунта? <button type="button" class="link" id="go-up">Зарегистрируйтесь</button></p>
+</form>
+<form class="card login" id="sf" hidden>
+<h2>Регистрация сотрудника</h2>
+<div><label for="s-reg">Область или город</label><select class="fin" id="s-reg" required></select></div>
+<div><label for="s-name">ФИО</label><input class="fin" id="s-name" maxlength="120" autocomplete="name" required placeholder="Иванова Айгуль Бекетовна"></div>
+<div><label for="s-phone">Телефон</label><input class="fin" id="s-phone" maxlength="40" inputmode="tel" autocomplete="tel" placeholder="+7 7__ ___ __ __"></div>
+<div><label for="s-em">Email</label><input class="fin" id="s-em" type="email" autocomplete="username" required></div>
+<div><label for="s-pw">Пароль (не меньше 6 символов)</label><input class="fin" id="s-pw" type="password" minlength="6" autocomplete="new-password" required></div>
+<div><label for="s-pw2">Повторите пароль</label><input class="fin" id="s-pw2" type="password" minlength="6" autocomplete="new-password" required></div>
+<button class="btn" type="submit" id="sbtn">Зарегистрироваться</button>
+<div class="msg" id="smsg" role="status"></div>
+<p class="small mut">После регистрации администратор подтвердит вашу область, и вы сможете вносить данные.</p>
 </form>
 </section>
 
 <section id="v-noregion" hidden>
-<div class="note"><b>Вам ещё не назначена область.</b> Попросите администратора привязать ваш аккаунт к области, затем обновите страницу.</div>
+<div class="note" id="nrtext"><b>Вам ещё не назначена область.</b> Попросите администратора привязать ваш аккаунт к области, затем обновите страницу.</div>
 </section>
 
 <section id="v-dash" hidden>
@@ -215,8 +234,8 @@ footer{font-size:12px;color:var(--mut);padding:20px 0}
 <section id="v-users" hidden>
 <div class="card">
 <h2>Пользователи и их регионы</h2>
-<p class="small mut">Новых сотрудников создавайте в Supabase: Authentication → Users → Add user (галочка «Auto Confirm User»). Затем обновите страницу: человек появится здесь, и вы выберете ему регион.</p>
-<div class="scroll"><table class="stack ulist" id="users"><thead><tr><th>Email</th><th>Регион</th><th>Админ</th><th></th></tr></thead><tbody></tbody></table></div>
+<p class="small mut">Сотрудники регистрируются сами на странице входа и выбирают свою область. Проверьте заявку и нажмите «Подтвердить»: только после этого сотрудник сможет вносить данные. Область можно поменять или убрать в списке.</p>
+<div class="scroll"><table class="stack ulist" id="users"><thead><tr><th>Сотрудник</th><th>Заявка</th><th>Доступ к региону</th><th>Админ</th><th></th></tr></thead><tbody></tbody></table></div>
 </div>
 </section>
 <footer>Границы областей упрощены (geoBoundaries, CC BY 4.0). Абайская, Жетысуская, Улытауская области и г. Шымкент собраны из районов.</footer>
@@ -379,8 +398,25 @@ $('lf').addEventListener('submit',async e=>{
   e.preventDefault();$('lbtn').disabled=true;$('lmsg').className='msg';$('lmsg').textContent='Вход…';
   const {error}=await sb.auth.signInWithPassword({email:$('em').value.trim(),password:$('pw').value});
   $('lbtn').disabled=false;
-  if(error){$('lmsg').className='msg bad';$('lmsg').textContent='Неверный email или пароль.';return}
+  if(error){$('lmsg').className='msg bad';$('lmsg').textContent=/confirm/i.test(error.message)?'Email ещё не подтверждён: откройте письмо, которое пришло при регистрации.':'Неверный email или пароль.';return}
   $('lmsg').textContent='';start();
+});
+const REGOPTS='<option value="">— выберите —</option><optgroup label="Области">'+REGIONS.filter(r=>!CITY[r[0]]).map(([k,n])=>`<option value="${k}">${esc(n)}</option>`).join('')+'</optgroup><optgroup label="Города республиканского значения">'+REGIONS.filter(r=>CITY[r[0]]).map(([k,n])=>`<option value="${k}">${esc(n)}</option>`).join('')+'</optgroup>';
+$('s-reg').innerHTML=REGOPTS;
+function authTab(up){$('lf').hidden=up;$('sf').hidden=!up;$('a-in').setAttribute('aria-selected',!up);$('a-up').setAttribute('aria-selected',up);(up?$('s-reg'):$('em')).focus()}
+$('a-in').onclick=()=>authTab(false);$('a-up').onclick=()=>authTab(true);$('go-up').onclick=()=>authTab(true);
+$('sf').addEventListener('submit',async e=>{
+  e.preventDefault();const m=$('smsg');m.className='msg bad';
+  if(!$('s-reg').value){m.textContent='Выберите область или город.';return}
+  if($('s-pw').value!==$('s-pw2').value){m.textContent='Пароли не совпадают.';return}
+  $('sbtn').disabled=true;m.className='msg';m.textContent='Регистрация…';
+  const email=$('s-em').value.trim();
+  const {data:r,error}=await sb.auth.signUp({email,password:$('s-pw').value,options:{emailRedirectTo:location.origin,data:{full_name:$('s-name').value.trim(),phone:$('s-phone').value.trim(),region:$('s-reg').value}}});
+  $('sbtn').disabled=false;
+  if(error){m.className='msg bad';m.textContent=/registered|exists/i.test(error.message)?'Этот email уже зарегистрирован. Войдите на вкладке «Вход».':/password/i.test(error.message)?'Слишком простой пароль: не меньше 6 символов.':/rate|limit/i.test(error.message)?'Слишком много регистраций подряд, попробуйте через час.':'Не удалось зарегистрироваться: '+error.message;return}
+  if(r.session){m.textContent='';$('sf').reset();start();return}
+  if(r.user&&!(r.user.identities||[]).length){m.className='msg bad';m.textContent='Этот email уже зарегистрирован. Войдите на вкладке «Вход».';return}
+  m.className='msg ok';m.textContent='Готово! На '+email+' отправлено письмо: откройте его и подтвердите email, затем войдите.';$('sf').reset();
 });
 $('logout').onclick=async()=>{await sb.auth.signOut();location.reload()};
 $('t-dash').onclick=()=>{show('dash');loadAll()};
@@ -396,11 +432,15 @@ async function start(){
   if(error){status('Ошибка загрузки профиля: '+error.message);return}
   profile=p||{is_admin:false,region:null};
   $('who').hidden=false;$('whoText').textContent=me.email+(profile.is_admin?' · администратор':profile.region?' · '+(RN[profile.region]||profile.region):'');
-  if(!profile.is_admin&&!profile.region){show('noregion');return}
+  if(!profile.is_admin&&!profile.region){
+    const rq=profile.requested_region;
+    $('nrtext').innerHTML=rq?`<b>Заявка отправлена.</b> Вы зарегистрировались как сотрудник: <b>${esc(RN[rq]||rq)}</b>. Администратор должен подтвердить заявку, после этого обновите страницу, и откроется форма ввода данных.`:'<b>Вам ещё не назначена область.</b> Попросите администратора привязать ваш аккаунт к области, затем обновите страницу.';
+    show('noregion');return}
   $('nav').hidden=false;$('navgap').hidden=true;
   $('t-dash').hidden=$('t-users').hidden=!profile.is_admin;
   if(!profile.is_admin){$('reg').value=profile.region;$('reg').disabled=true}
   show(profile.is_admin?'dash':'form');
+  if(profile.is_admin)loadUsers();
   await loadAll();
   loadIntoInputs();
 }
@@ -444,17 +484,22 @@ $('f').addEventListener('submit',async e=>{
 });
 
 async function loadUsers(){
-  const {data:u,error}=await sb.from('profiles').select('*').order('email');
+  const {data:u,error}=await sb.from('profiles').select('*');
   if(error){status('Не удалось загрузить пользователей: '+error.message);return}
+  const pend=x=>!x.is_admin&&!x.region&&x.requested_region;
+  u.sort((a,b)=>(pend(b)?1:0)-(pend(a)?1:0)||String(b.created_at||'').localeCompare(String(a.created_at||'')));
+  const np=u.filter(pend).length;$('pend').hidden=!np;$('pend').textContent=np;
   const opts=r=>'<option value="">— не назначен —</option>'+REGIONS.map(([k,n])=>`<option value="${k}"${k===r?' selected':''}>${esc(n)}</option>`).join('');
-  $('users').tBodies[0].innerHTML=u.map(x=>`<tr data-id="${esc(x.id)}"><td>${esc(x.email)}</td><td><select class="ur" aria-label="Регион">${opts(x.region)}</select></td><td><input type="checkbox" class="ua" aria-label="Администратор"${x.is_admin?' checked':''}${x.id===me.id?' disabled':''}></td><td class="small us"></td></tr>`).join('')||'<tr><td colspan="4" class="mut">Пользователей пока нет.</td></tr>';
+  $('users').tBodies[0].innerHTML=u.map(x=>`<tr data-id="${esc(x.id)}"${pend(x)?' class="on"':''}><td><b>${esc(x.full_name||'—')}</b><br><span class="small">${esc(x.email)}</span>${x.phone?'<br><span class="small mut">'+esc(x.phone)+'</span>':''}</td><td>${x.requested_region?esc(RN[x.requested_region]||x.requested_region)+'<br><span class="small mut">'+esc(dd(x.created_at))+'</span>':'—'}</td><td><select class="ur" aria-label="Регион">${opts(x.region)}</select>${pend(x)&&RN[x.requested_region]?`<br><button type="button" class="ok2" data-ok="${esc(x.requested_region)}" style="margin-top:6px">Подтвердить</button>`:''}</td><td><input type="checkbox" class="ua" aria-label="Администратор"${x.is_admin?' checked':''}${x.id===me.id?' disabled':''}></td><td class="small us"></td></tr>`).join('')||'<tr><td colspan="5" class="mut">Пользователей пока нет.</td></tr>';
 }
-$('users').addEventListener('change',async e=>{
-  const tr=e.target.closest('tr');if(!tr)return;
+async function saveUser(tr,reload){
   const s=tr.querySelector('.us');s.textContent='Сохранение…';
   const {error}=await sb.from('profiles').update({region:tr.querySelector('.ur').value||null,is_admin:tr.querySelector('.ua').checked}).eq('id',tr.dataset.id);
   s.textContent=error?'Ошибка: '+error.message:'Сохранено';
-});
+  if(!error&&reload)loadUsers();
+}
+$('users').addEventListener('change',e=>{const tr=e.target.closest('tr');if(tr)saveUser(tr,true)});
+$('users').addEventListener('click',e=>{const b=e.target.closest('button[data-ok]');if(!b)return;const tr=b.closest('tr');tr.querySelector('.ur').value=b.dataset.ok;saveUser(tr,true)});
 
 start();
 }

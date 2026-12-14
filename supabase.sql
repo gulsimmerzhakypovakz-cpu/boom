@@ -126,3 +126,27 @@ grant select on public.region_log to authenticated;
 --
 --   update public.profiles set is_admin = true where email = 'ваш@email.kz';
 -- =====================================================================
+
+-- =====================================================================
+-- Регистрация на сайте: сотрудник сам выбирает область при регистрации,
+-- администратор подтверждает заявку во вкладке «Пользователи».
+-- =====================================================================
+alter table public.profiles add column if not exists requested_region text;
+alter table public.profiles add column if not exists phone text;
+alter table public.profiles add column if not exists created_at timestamptz not null default now();
+
+create or replace function public.handle_new_user() returns trigger
+language plpgsql security definer set search_path = public as $$
+declare m jsonb := coalesce(new.raw_user_meta_data, '{}'::jsonb);
+begin
+  -- первый пользователь автоматически становится администратором;
+  -- область из регистрации сохраняется как заявка (requested_region), доступ даёт администратор
+  insert into public.profiles (id, email, full_name, phone, requested_region, is_admin)
+  values (new.id, new.email,
+          left(nullif(trim(m ->> 'full_name'), ''), 120),
+          left(nullif(trim(m ->> 'phone'), ''), 40),
+          left(nullif(trim(m ->> 'region'), ''), 40),
+          not exists (select 1 from public.profiles where is_admin))
+  on conflict (id) do nothing;
+  return new;
+end $$;
