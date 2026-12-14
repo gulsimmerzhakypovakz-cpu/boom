@@ -170,3 +170,13 @@ create policy "data read" on public.region_data for select to authenticated
 drop policy if exists "log read" on public.region_log;
 create policy "log read" on public.region_log for select to authenticated
   using (public.can_view_all() or region = public.my_region());
+
+-- =====================================================================
+-- Хозяйства по районам (вводят области). Итоги МТФ/откорм/ПФ считаются
+-- на сайте по этому списку; журнал изменений — farm_log (заполняется триггером).
+-- Полный текст миграции: farms_by_district (применена в проекте Supabase).
+-- =====================================================================
+-- create table public.farms (id, region, district, kind dairy|feedlot|poultry, name,
+--   bin 12 цифр, capacity, status active|building|idle, commissioned date,
+--   person, phone, created_at, updated_at, updated_by, updated_by_email);
+-- RLS: чтение — админ/руководство или своя область; запись — админ или своя область.
