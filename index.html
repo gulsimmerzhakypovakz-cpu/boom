@@ -6,135 +6,7 @@
 <title>Свод по РК: МТФ, откормочные площадки, птицефабрики</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&display=swap" rel="stylesheet">
-<style>
-:root{color-scheme:light dark;
---bg:light-dark(#eef2f5,#0c1116);--card:light-dark(#ffffff,#151c23);--ink:light-dark(#101418,#eef2f5);--mut:light-dark(#5a6670,#9aa7b1);
---line:light-dark(#e1e7ec,#26313a);--top:#0b3440;--gold:#ffd84a;--empty:light-dark(#e9eef2,#1d262e);--nodata:light-dark(#d6dde3,#2a343d);
---d:#0a86a6;--f:#d07a12;--p:#7a56c9;--t:#1f6f5c;--bad:light-dark(#b3261e,#ff8a80);--ok:light-dark(#1d7a3e,#7fd49a)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
-*{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Manrope,system-ui,sans-serif;overflow-x:clip}
-button,select,input{font:inherit;color:inherit}
-.wrap{max-width:1400px;margin:0 auto;padding:0 18px}
-.top{background:var(--top);color:#fff}
-.top .wrap{display:flex;gap:14px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding-top:14px;padding-bottom:0}
-.brand b{display:block;font-size:clamp(20px,2.6vw,26px);line-height:1.15;font-weight:800}
-.brand span{font-size:13px;opacity:.75}
-.who{display:flex;gap:10px;align-items:center;font-size:13px;opacity:.95;flex-wrap:wrap}
-.who button{background:transparent;border:1.5px solid rgba(255,255,255,.45);color:#fff;border-radius:8px;padding:6px 12px;min-height:36px;cursor:pointer}
-nav{display:flex;gap:2px;flex-wrap:wrap;width:100%;margin-top:10px}
-nav button{border:0;background:transparent;color:#fff;opacity:.7;font-weight:700;padding:10px 16px;min-height:44px;border-radius:10px 10px 0 0;cursor:pointer}
-nav button[aria-selected=true]{background:var(--bg);color:var(--ink);opacity:1}
-main.wrap{padding-top:18px;padding-bottom:50px}
-:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
-.card{background:var(--card);border-radius:14px;padding:16px;border:1px solid var(--line)}
-h2{font-size:20px;line-height:1.2;margin:0 0 10px}
-h3{font-size:16px;margin:0 0 10px}
-.mut{color:var(--mut)}.small{font-size:13px}
-.note{padding:12px 14px;border-radius:12px;background:var(--card);border:1px solid var(--line);margin-bottom:14px}
-[hidden]{display:none!important}
-
-/* filters */
-.filters{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
-.filters select{min-height:42px;padding:8px 10px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);font-weight:700;max-width:100%}
-.seg{display:flex;flex-wrap:wrap;background:var(--card);border:1.5px solid var(--line);border-radius:10px;padding:3px;gap:2px}
-.seg button{border:0;background:transparent;border-radius:8px;padding:7px 12px;min-height:36px;font-weight:700;cursor:pointer;color:var(--mut)}
-.seg button[aria-pressed=true]{background:var(--mc,var(--t));color:#fff}
-.btn2{border:1.5px solid var(--line);background:var(--card);border-radius:10px;padding:8px 14px;min-height:42px;font-weight:700;cursor:pointer}
-.spacer{flex:1}
-
-/* kpis */
-.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:14px}
-@media(max-width:900px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
-.kpi{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;border-top:5px solid var(--c);cursor:pointer;text-align:left}
-.kpi[aria-pressed=true]{box-shadow:0 0 0 2px var(--c) inset}
-.kpi span{display:block;font-size:13px;color:var(--mut);font-weight:700}
-.kpi b{display:block;font-size:clamp(28px,3.6vw,40px);line-height:1.05;font-weight:800;margin:4px 0}
-.kpi small{color:var(--mut)}
-.kpi.st{border-top-color:var(--gold);cursor:default}
-
-/* main grid */
-.grid{display:grid;grid-template-columns:minmax(0,2.1fr) minmax(0,1fr);gap:14px;margin-bottom:14px}
-@media(max-width:1000px){.grid{grid-template-columns:minmax(0,1fr)}}
-.mapcard{display:flex;flex-direction:column}
-.mapcard #map{margin:auto 0}
-.maphead{display:flex;justify-content:space-between;gap:10px;align-items:baseline;flex-wrap:wrap}
-#map{width:100%;height:auto;display:block;touch-action:manipulation}
-#map path{stroke:var(--card);stroke-width:1;cursor:pointer;transition:opacity .25s}
-#map path:hover{filter:brightness(.92)}
-#map path.sel{stroke:var(--ink);stroke-width:2.2}
-#map.zoomed path:not(.sel){opacity:.35}
-#map .lb{pointer-events:none;font-family:Manrope,system-ui,sans-serif;paint-order:stroke;stroke:var(--card);stroke-linejoin:round}
-#map .lb .nm{font-weight:700;fill:var(--ink)}
-#map .lb .v{font-weight:800}
-#map.small .lb .nm{display:none}
-#map circle.city{fill:var(--ink);stroke:var(--card);pointer-events:none}
-.legend{display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-size:12px;color:var(--mut);margin-top:8px}
-.legend i{display:inline-block;width:120px;height:10px;border-radius:5px;background:linear-gradient(90deg,color-mix(in srgb,var(--mc) 12%,var(--empty)),var(--mc))}
-.legend em{display:inline-block;width:14px;height:10px;border-radius:3px;background:var(--nodata);font-style:normal}
-
-/* side */
-.side h2{margin-bottom:2px}
-.big3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0}
-.big3 div{background:color-mix(in srgb,var(--c) 10%,var(--card));border-radius:10px;padding:10px}
-.big3 b{display:block;font-size:26px;line-height:1.1;color:var(--c);font-weight:800}
-.big3 span{font-size:12px;color:var(--mut)}
-.rank{display:grid;gap:3px}
-.rank button{display:grid;grid-template-columns:7.5em minmax(0,1fr) 3.2em;gap:8px;align-items:center;border:0;background:transparent;padding:3px 4px;border-radius:6px;cursor:pointer;text-align:left;font-size:13px}
-.rank button:hover{background:var(--empty)}
-.rank .bar{display:flex;height:12px;border-radius:4px;overflow:hidden;background:var(--empty)}
-.rank .bar i{display:block;height:100%}
-.rank b{text-align:right}
-.facts{font-size:13px;margin:10px 0;display:grid;gap:4px}
-.hist{font-size:13px;max-height:260px;overflow:auto}
-.hist div{padding:6px 0;border-bottom:1px solid var(--line)}
-.tag{display:inline-block;font-size:12px;font-weight:700;padding:2px 8px;border-radius:99px}
-.tag.no{background:color-mix(in srgb,var(--bad) 14%,transparent);color:var(--bad)}
-.tag.old{background:color-mix(in srgb,var(--f) 16%,transparent);color:var(--f)}
-.tag.ok{background:color-mix(in srgb,var(--ok) 14%,transparent);color:var(--ok)}
-
-/* tables */
-.scroll{overflow-x:auto}
-table{width:100%;border-collapse:collapse;font-size:14px}
-th,td{padding:9px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
-th{font-size:12px;color:var(--mut);font-weight:700;white-space:nowrap}
-th[data-s]{cursor:pointer;user-select:none}
-th[data-s]:hover{color:var(--ink)}
-td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
-tbody tr.click{cursor:pointer}
-tbody tr.click:hover{background:var(--empty)}
-tbody tr.on{background:color-mix(in srgb,var(--gold) 22%,transparent)}
-tfoot td{font-weight:800;border-top:2px solid var(--ink)}
-.tools{display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between;margin-bottom:8px}
-.two{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:14px}
-@media(max-width:1000px){.two{grid-template-columns:minmax(0,1fr)}}
-
-/* forms */
-label{display:block;font-weight:700;margin-bottom:6px}
-.fin{width:100%;font-size:16px;padding:10px 12px;min-height:46px;border:1.5px solid var(--line);border-radius:10px;background:var(--card)}
-.fgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:12px}
-.field{background:var(--bg);border-radius:12px;padding:14px;border-left:6px solid var(--c)}
-.field .row{display:flex;gap:8px;align-items:center}
-.field input{text-align:center;font-size:22px;font-weight:800}
-.step{font-size:22px;font-weight:700;width:46px;height:46px;flex:none;border-radius:10px;border:1.5px solid var(--line);background:var(--card);cursor:pointer}
-.btn{font-weight:800;border:0;border-radius:12px;padding:13px 24px;min-height:48px;background:var(--gold);color:#101418;cursor:pointer}
-.btn[disabled]{opacity:.5}
-.msg{margin-top:10px;font-weight:700;min-height:1.5em}
-.msg.ok{color:var(--ok)}.msg.bad{color:var(--bad)}
-.login{max-width:420px;margin:30px auto}
-.authtabs{display:flex;gap:4px;margin-bottom:-18px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:4px}
-.authtabs button{flex:1;border:0;background:transparent;border-radius:9px;padding:10px;min-height:44px;font-weight:800;cursor:pointer;color:var(--mut)}
-.authtabs button[aria-selected=true]{background:var(--top);color:#fff}
-.link{border:0;background:none;padding:0;color:var(--d);font-weight:700;text-decoration:underline;cursor:pointer}
-.badge{display:inline-block;min-width:20px;padding:0 6px;border-radius:99px;background:var(--gold);color:#101418;font-size:12px;line-height:20px;text-align:center}
-.ok2{border:0;border-radius:8px;padding:6px 12px;min-height:36px;background:var(--ok);color:#fff;font-weight:800;cursor:pointer}
-.login > div{margin-bottom:14px}
-.ulist select{min-height:40px;padding:6px 8px;border-radius:8px;border:1.5px solid var(--line);background:var(--card)}
-.ulist input{width:22px;height:22px}
-footer{font-size:12px;color:var(--mut);padding:20px 0}
-@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:2px 0;padding-inline-start:8.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:8em;margin-inline-start:-8.5em;white-space:normal;color:var(--mut)}.stack td:empty{display:none}.rank button{grid-template-columns:6.5em minmax(0,1fr) 2.8em}}
-@media(prefers-reduced-motion:reduce){#map path{transition:none}}
-</style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+<link rel="stylesheet" href="style.css?v=3"><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
 <body>
 <header class="top"><div class="wrap">
@@ -199,35 +71,53 @@ footer{font-size:12px;color:var(--mut);padding:20px 0}
 <div class="two">
 <div class="card">
 <div class="tools"><h3 style="margin:0">Сводная таблица по регионам</h3><span><button class="btn2" id="copy" type="button">Копировать для Excel</button> <span class="small mut" id="copymsg"></span></span></div>
-<div class="scroll"><table class="stack" id="tbl"><thead><tr><th data-s="n">Регион</th><th class="n" data-s="dairy">МТФ</th><th class="n" data-s="feedlot">Откорм</th><th class="n" data-s="poultry">ПФ</th><th class="n" data-s="sum">Всего</th><th data-s="at">Обновлено</th><th>Ответственный</th></tr></thead><tbody></tbody><tfoot></tfoot></table></div>
+<div class="scroll"><table class="stack" id="tbl"><thead><tr><th data-s="n">Регион</th><th class="n" data-s="dairy">МТФ</th><th class="n" data-s="feedlot">Откорм</th><th class="n" data-s="poultry">ПФ</th><th class="n" data-s="sum">Всего</th><th data-s="at">Обновлено</th><th>Заполнял</th></tr></thead><tbody></tbody><tfoot></tfoot></table></div>
 </div>
 <div class="card">
-<h3>Журнал обновлений</h3>
-<div class="scroll"><table class="stack" id="log"><thead><tr><th>Дата</th><th>Регион</th><th class="n">МТФ</th><th class="n">Откорм</th><th class="n">ПФ</th><th>Кто</th></tr></thead><tbody></tbody></table></div>
+<h3>Журнал изменений</h3>
+<div class="scroll" style="max-height:520px"><table class="stack" id="log"><thead><tr><th>Дата</th><th>Регион</th><th>Изменение</th><th>Кто</th></tr></thead><tbody></tbody></table></div>
 </div>
+</div>
+<div class="card" style="margin-top:14px">
+<div class="tools"><h3 style="margin:0" id="objTitle">Хозяйства</h3><span><input class="fin" id="objq" type="search" placeholder="Поиск: район, название, БИН" style="min-height:42px;width:260px;max-width:100%"> <button class="btn2" id="copyObj" type="button">Копировать список для Excel</button> <span class="small mut" id="copyObjMsg"></span></span></div>
+<div class="scroll"><table class="stack" id="objs"><thead><tr><th>Регион</th><th>Район</th><th>Вид</th><th>Наименование</th><th>БИН</th><th class="n">Поголовье / мощность</th><th>Статус</th><th>Дата ввода</th><th>Обновлено</th></tr></thead><tbody></tbody></table></div>
 </div>
 </section>
 
 <section id="v-form" hidden>
+<div class="card" style="margin-bottom:14px">
+<div class="fgrid">
+<div><label for="reg">Область / город</label><select class="fin" id="reg" required><option value="">— выберите —</option></select></div>
+<div><label for="person">Фамилия и имя заполняющего</label><input class="fin" id="person" maxlength="120" autocomplete="name" placeholder="Иванова Айгуль"></div>
+<div><label for="phone">Номер телефона</label><input class="fin" id="phone" maxlength="40" inputmode="tel" autocomplete="tel" placeholder="+7 7__ ___ __ __"></div>
+</div>
+<div class="counts" id="regcounts" style="margin-top:12px"></div>
+</div>
 <div class="two">
 <form class="card" id="f" autocomplete="off">
-<h2>Ввод данных по региону</h2>
-<div style="margin-bottom:14px"><label for="reg">Область / город</label><select class="fin" id="reg" required><option value="">— выберите —</option></select></div>
-<div class="fgrid" style="margin-bottom:14px">
-<div><label for="person">Фамилия и имя заполняющего</label><input class="fin" id="person" maxlength="120" autocomplete="name" required placeholder="Иванова Айгуль"></div>
-<div><label for="phone">Номер телефона</label><input class="fin" id="phone" maxlength="40" inputmode="tel" autocomplete="tel" required placeholder="+7 7__ ___ __ __"></div>
+<h2 id="ftitle">Добавить хозяйство</h2>
+<div class="objform">
+<div class="wide"><span style="display:block;font-weight:700;margin-bottom:6px">Вид объекта</span><div class="kindseg" id="kindseg" role="radiogroup" aria-label="Вид объекта"></div></div>
+<div><label for="o-district">Район / город</label><input class="fin" id="o-district" list="dlist" maxlength="120" placeholder="Аккольский район" required><datalist id="dlist"></datalist></div>
+<div><label for="o-name">Наименование хозяйства</label><input class="fin" id="o-name" maxlength="200" placeholder="ТОО «Аспан», КХ «Енбек»" required></div>
+<div><label for="o-bin">БИН / ИИН (12 цифр)</label><input class="fin" id="o-bin" maxlength="12" inputmode="numeric" pattern="[0-9]{12}" placeholder="123456789012"></div>
+<div><label for="o-cap" id="o-cap-l">Поголовье КРС, голов</label><input class="fin" id="o-cap" type="number" min="0" step="1" inputmode="numeric"></div>
+<div><label for="o-status">Статус</label><select class="fin" id="o-status"><option value="active">Действующий</option><option value="building">Строится</option><option value="idle">Не работает</option></select></div>
+<div><label for="o-date">Дата ввода в эксплуатацию</label><input class="fin" id="o-date" type="date" min="1950-01-01" max="2100-12-31"></div>
 </div>
-<div class="fgrid" id="fields"></div>
-<div style="margin-top:14px"><label for="comment">Комментарий (необязательно)</label><input class="fin" id="comment" maxlength="300"></div>
-<div style="margin-top:18px"><button class="btn" id="save" type="submit">Сохранить данные</button></div>
+<div style="margin-top:18px;display:flex;gap:10px;flex-wrap:wrap"><button class="btn" id="save" type="submit">Добавить хозяйство</button><button class="btn2" id="cancelEdit" type="button" hidden>Отменить изменение</button></div>
 <div class="msg" id="msg" role="status"></div>
 </form>
 <aside class="card">
-<h3>Текущие данные в системе</h3>
-<div id="cur" class="mut">Выберите регион, чтобы увидеть сохранённые данные.</div>
-<h3 style="margin-top:18px">История изменений</h3>
+<h3>Итоги по районам</h3>
+<div id="cur" class="mut">Выберите регион.</div>
+<h3 style="margin-top:18px">Последние изменения</h3>
 <div id="rhist" class="hist mut">—</div>
 </aside>
+</div>
+<div class="card" style="margin-top:14px">
+<div class="tools"><h3 style="margin:0">Список хозяйств области</h3><input class="fin" id="myq" type="search" placeholder="Поиск по району, названию, БИН" style="min-height:42px;width:280px;max-width:100%"></div>
+<div id="mylist" class="mut">Пока ничего не внесено.</div>
 </div>
 </section>
 
@@ -244,270 +134,6 @@ footer{font-size:12px;color:var(--mut);padding:20px 0}
 <script src="kz-map.js"></script>
 <script src="config.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js"></script>
-<script>
-{
-const REGIONS=[["abai","Абайская область","Абай"],["akmola","Акмолинская область","Акмола"],["aktobe","Актюбинская область","Актобе"],["almaty-obl","Алматинская область","Алматинская"],["atyrau","Атырауская область","Атырау"],["vko","Восточно-Казахстанская область","ВКО"],["zhambyl","Жамбылская область","Жамбыл"],["zhetysu","Жетысуская область","Жетысу"],["zko","Западно-Казахстанская область","ЗКО"],["karaganda","Карагандинская область","Караганда"],["kostanay","Костанайская область","Костанай"],["kyzylorda","Кызылординская область","Кызылорда"],["mangystau","Мангистауская область","Мангистау"],["pavlodar","Павлодарская область","Павлодар"],["sko","Северо-Казахстанская область","СКО"],["turkistan","Туркестанская область","Туркестан"],["ulytau","Улытауская область","Улытау"],["astana","г. Астана","Астана"],["almaty","г. Алматы","Алматы"],["shymkent","г. Шымкент","Шымкент"]];
-const RN=Object.fromEntries(REGIONS.map(r=>[r[0],r[1]])),RS=Object.fromEntries(REGIONS.map(r=>[r[0],r[2]]));
-const F=[["dairy","Молочно-товарные фермы","МТФ","var(--d)"],["feedlot","Откормочные площадки","Откорм","var(--f)"],["poultry","Птицефабрики","ПФ","var(--p)"]];
-const M=[["sum","Все объекты","var(--t)"],...F.map(f=>[f[0],f[2],f[3]])];
-const CITY={astana:1,almaty:1,shymkent:1};
-const LBL={akmola:[556,116],astana:[642,180],"almaty-obl":[716,388],almaty:[766,470],turkistan:[538,404],shymkent:[600,494]};
-const $=id=>document.getElementById(id);
-const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const num=v=>v==null||v===''?'—':(+v).toLocaleString('ru-RU');
-const dt=t=>t?new Date(t).toLocaleString('ru-RU',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'}):'—';
-const dd=t=>t?new Date(t).toLocaleDateString('ru-RU'):'—';
-const DAY=864e5;
-const val=(d,k)=>d?(k==='sum'?(+d.dairy||0)+(+d.feedlot||0)+(+d.poultry||0):+d[k]||0):0;
-const VIEWS=['login','noregion','dash','form','users'];
-function show(v){for(const x of VIEWS)$('v-'+x).hidden=x!==v;for(const t of ['dash','form','users'])$('t-'+t).setAttribute('aria-selected',t===v)}
-function status(t){$('status').hidden=!t;$('status').textContent=t||''}
-
-if(!window.supabase||!window.SUPABASE_URL||/ВСТАВЬТЕ/.test(window.SUPABASE_URL)){status('Сайт ещё не подключён к Supabase: заполните файл config.js.');}
-else{
-const sb=window.supabase.createClient(window.SUPABASE_URL,window.SUPABASE_ANON_KEY);
-const canAll=()=>!!(profile&&(profile.is_admin||profile.is_viewer));
-const login=e=>String(e||'').replace(/@oblasti\.local$/,'');
-let me=null,profile=null,data={},logs=[],sel='',metric='sum',sortK='n',sortD=1;
-
-/* ---------- static UI ---------- */
-$('reg').insertAdjacentHTML('beforeend',REGIONS.map(([k,n])=>`<option value="${k}">${esc(n)}</option>`).join(''));
-$('dreg').innerHTML='<option value="">Республика Казахстан</option>'+REGIONS.map(([k,n])=>`<option value="${k}">${esc(n)}</option>`).join('');
-$('mseg').innerHTML=M.map(([k,n,c])=>`<button type="button" data-m="${k}" style="--mc:${c}" aria-pressed="${k===metric}">${n}</button>`).join('');
-$('fields').innerHTML=F.map(([k,n,,c])=>`<div class="field" style="--c:${c}"><label for="i-${k}">${n}</label><div class="row"><button type="button" class="step" data-k="${k}" data-d="-1" aria-label="Уменьшить">−</button><input class="fin" id="i-${k}" type="number" min="0" step="1" inputmode="numeric" value="0"><button type="button" class="step" data-k="${k}" data-d="1" aria-label="Увеличить">+</button></div></div>`).join('');
-$('fields').addEventListener('click',e=>{const b=e.target.closest('.step');if(!b)return;const i=$('i-'+b.dataset.k);i.value=Math.max(0,(parseInt(i.value)||0)+ +b.dataset.d)});
-
-/* ---------- map ---------- */
-const NS='http://www.w3.org/2000/svg',svg=$('map'),MW=KZMAP.w,MH=KZMAP.h;
-let vb=[0,0,MW,MH],anim=0;
-svg.setAttribute('viewBox',vb.join(' '));
-const gP=document.createElementNS(NS,'g'),gL=document.createElementNS(NS,'g');svg.append(gP,gL);
-const P={},L={},BB={};
-for(const [k] of REGIONS){
-  const r=KZMAP.regions[k];if(!r)continue;
-  const p=document.createElementNS(NS,'path');p.setAttribute('d',r.d);p.dataset.k=k;
-  const t=document.createElementNS(NS,'title');t.textContent=RN[k];p.append(t);
-  gP.append(p);P[k]=p;
-}
-for(const [k] of REGIONS){
-  const r=KZMAP.regions[k];if(!r)continue;
-  if(CITY[k]){const c=document.createElementNS(NS,'circle');c.setAttribute('class','city');c.setAttribute('cx',r.c[0]);c.setAttribute('cy',r.c[1]);c.setAttribute('r',4);gL.append(c)}
-  const g=document.createElementNS(NS,'text');g.setAttribute('class','lb');g.setAttribute('text-anchor','middle');
-  const [x,y]=LBL[k]||r.c;g.setAttribute('x',x);g.setAttribute('y',y);g.dataset.x=x;g.dataset.y=y;gL.append(g);L[k]=g;
-}
-gP.addEventListener('click',e=>{const p=e.target.closest('path');if(p)select(sel===p.dataset.k?'':p.dataset.k)});
-function bbox(k){if(!BB[k])BB[k]=P[k].getBBox();return BB[k]}
-function zoomTo(k){
-  let t=[0,0,MW,MH];
-  if(k&&P[k]){const b=bbox(k),pad=Math.max(b.width,b.height)*.35+30;let w=b.width+pad*2,h=b.height+pad*2;const ar=MW/MH;if(w/h>ar)h=w/ar;else w=h*ar;t=[b.x+b.width/2-w/2,b.y+b.height/2-h/2,w,h]}
-  const from=vb.slice(),t0=performance.now(),dur=matchMedia('(prefers-reduced-motion: reduce)').matches?0:450;
-  cancelAnimationFrame(anim);
-  const step=now=>{const q=dur?Math.min(1,(now-t0)/dur):1,e=1-(1-q)**3;vb=from.map((v,i)=>v+(t[i]-v)*e);svg.setAttribute('viewBox',vb.join(' '));sizeLabels();if(q<1)anim=requestAnimationFrame(step)};
-  anim=requestAnimationFrame(step);
-  svg.classList.toggle('zoomed',!!k);
-}
-function sizeLabels(){const cw=svg.clientWidth||MW,small=cw<600,u=vb[2]/cw,fs=(small?9:12.5)*u;svg.classList.toggle('small',small&&!sel);for(const k in L){const g=L[k];g.style.fontSize=fs+'px';g.style.strokeWidth=3*u+'px';g.querySelectorAll('tspan.l2').forEach(t=>t.setAttribute('dy',small&&!sel?0:fs*1.15))}for(const c of svg.querySelectorAll('circle.city'))c.setAttribute('r',4*u)}
-new ResizeObserver(()=>sizeLabels()).observe(svg);
-function drawMap(){
-  const col=M.find(m=>m[0]===metric)[2];
-  const max=Math.max(1,...REGIONS.map(([k])=>val(data[k],metric)));
-  for(const [k] of REGIONS){
-    const p=P[k];if(!p)continue;const d=data[k],v=val(d,metric);
-    p.style.fill=d?`color-mix(in srgb, ${col} ${Math.round(14+80*Math.sqrt(v/max))}%, var(--empty))`:'var(--nodata)';
-    p.classList.toggle('sel',k===sel);
-    p.querySelector('title').textContent=RN[k]+(d?`: МТФ ${num(d.dairy)}, откорм ${num(d.feedlot)}, ПФ ${num(d.poultry)}`:': нет данных');
-    const g=L[k],x=g.dataset.x;
-    const nums=!d?`<tspan class="v" fill="var(--mut)">нет данных</tspan>`:metric==='sum'?F.map(([f,,,c],i)=>`<tspan class="v" fill="${c}">${i?' · ':''}${num(d[f])}</tspan>`).join(''):`<tspan class="v" fill="${col}">${num(d[metric])}</tspan>`;
-    g.innerHTML=`<tspan class="nm" x="${x}">${esc(RS[k])}</tspan><tspan class="l2" x="${x}" dy="13">${nums}</tspan>`;
-  }
-  $('legend').innerHTML=`<span style="--mc:${col}">0 <i></i> ${num(max)}</span><span><em></em> нет данных</span>`+(metric==='sum'?F.map(([,,s,c])=>`<span style="color:${c};font-weight:700">● ${s}</span>`).join(''):'');
-  $('mapTitle').textContent=(sel?RN[sel]:'Республика Казахстан')+': '+(metric==='sum'?'все объекты':M.find(m=>m[0]===metric)[1]);
-  sizeLabels();
-}
-
-/* ---------- dashboard ---------- */
-function totals(){const t={dairy:0,feedlot:0,poultry:0,sum:0};for(const [k] of REGIONS){const d=data[k];if(!d)continue;for(const f of ['dairy','feedlot','poultry','sum'])t[f]+=val(d,f)}return t}
-function select(k){sel=k||'';$('dreg').value=sel;zoomTo(sel);renderDash()}
-$('dreg').onchange=()=>select($('dreg').value);
-$('mseg').onclick=e=>{const b=e.target.closest('button');if(!b)return;setMetric(b.dataset.m)};
-function setMetric(m){metric=m;for(const b of $('mseg').children)b.setAttribute('aria-pressed',b.dataset.m===m);renderDash()}
-
-function renderDash(){
-  if(!canAll())return;
-  const T=totals(),d=sel?data[sel]:null,now=Date.now();
-  const filled=REGIONS.filter(([k])=>data[k]).length;
-  const last=REGIONS.reduce((m,[k])=>data[k]&&data[k].updated_at>m?data[k].updated_at:m,'');
-  $('upd').textContent='Последнее обновление: '+dt(last);
-  const src=sel?d:T;
-  $('kpis').innerHTML=F.map(([k,n,,c])=>`<button type="button" class="kpi" data-m="${k}" style="--c:${c}" aria-pressed="${metric===k}"><span>${n}</span><b>${sel&&!d?'—':num(val(src,k))}</b><small>${sel?(d&&T[k]?Math.round(val(d,k)/T[k]*100)+'% от РК':'нет данных'):'по республике'}</small></button>`).join('')+
-    (sel?`<div class="kpi st"><span>Обновлено</span><b style="font-size:24px">${d?esc(dd(d.updated_at)):'—'}</b><small>${d?(now-new Date(d.updated_at)>30*DAY?'данные старше 30 дней':esc(d.person||'')):'регион ещё не сдал данные'}</small></div>`
-        :`<div class="kpi st"><span>Регионов сдали данные</span><b>${filled} / ${REGIONS.length}</b><small>${REGIONS.length-filled?'не сдали: '+(REGIONS.length-filled):'все регионы сдали'}</small></div>`);
-  drawMap();renderSide();renderTable();renderLog();
-}
-$('kpis').onclick=e=>{const b=e.target.closest('button[data-m]');if(b)setMetric(metric===b.dataset.m?'sum':b.dataset.m)};
-
-function renderSide(){
-  const T=totals();
-  if(!sel){
-    const k=metric,rows=REGIONS.map(([r])=>({r,d:data[r]})).sort((a,b)=>val(b.d,k)-val(a.d,k)),mx=Math.max(1,...rows.map(x=>val(x.d,k)));
-    const filled=rows.filter(x=>x.d).length;
-    $('side').innerHTML=`<h2>Республика Казахстан</h2><p class="small mut" style="margin:0">Сдали данные ${filled} из ${REGIONS.length} регионов</p>
-      <div class="big3">${F.map(([f,,s,c])=>`<div style="--c:${c}"><b>${num(T[f])}</b><span>${s}</span></div>`).join('')}</div>
-      <h3>Рейтинг регионов: ${k==='sum'?'все объекты':esc(M.find(m=>m[0]===k)[1])}</h3>
-      <div class="rank">${rows.map(x=>`<button type="button" data-r="${x.r}" title="${esc(RN[x.r])}"><span>${esc(RS[x.r])}</span><span class="bar">${!x.d?'':k==='sum'?F.map(([f,,,c])=>`<i style="width:${val(x.d,f)/mx*100}%;background:${c}"></i>`).join(''):`<i style="width:${val(x.d,k)/mx*100}%;background:${M.find(m=>m[0]===k)[2]}"></i>`}</span><b>${x.d?num(val(x.d,k)):'—'}</b></button>`).join('')}</div>`;
-    return;
-  }
-  const d=data[sel],h=logs.filter(l=>l.region===sel).slice(0,10);
-  $('side').innerHTML=`<h2>${esc(RN[sel])}</h2>
-    <p style="margin:0">${!d?'<span class="tag no">данные не сданы</span>':`<span class="tag ${Date.now()-new Date(d.updated_at)>30*DAY?'old':'ok'}">обновлено ${esc(dt(d.updated_at))}</span>`}</p>
-    <div class="big3">${F.map(([f,,s,c])=>`<div style="--c:${c}"><b>${d?num(d[f]):'—'}</b><span>${s}${d&&T[f]?' · '+Math.round(d[f]/T[f]*100)+'% РК':''}</span></div>`).join('')}</div>
-    ${d?`<div class="facts"><div><span class="mut">Ответственный:</span> ${esc(d.person||'—')}</div><div><span class="mut">Телефон:</span> ${esc(d.phone||'—')}</div><div><span class="mut">Аккаунт:</span> ${esc(login(d.updated_by_email)||'—')}</div>${d.comment?`<div><span class="mut">Комментарий:</span> ${esc(d.comment)}</div>`:''}</div>`:''}
-    <h3>История изменений</h3>
-    <div class="hist">${h.length?h.map(l=>`<div><b>${esc(dt(l.at))}</b><br>МТФ ${num(l.dairy)} · откорм ${num(l.feedlot)} · ПФ ${num(l.poultry)}<br><span class="mut">${esc(l.person||login(l.by_email))}</span></div>`).join(''):'<span class="mut">Изменений пока нет.</span>'}</div>
-    <p><button class="btn2" type="button" id="back">← Вся республика</button></p>`;
-  $('back').onclick=()=>select('');
-}
-$('side').addEventListener('click',e=>{const b=e.target.closest('button[data-r]');if(b)select(b.dataset.r)});
-
-function renderTable(){
-  const now=Date.now(),T=totals();
-  const rows=REGIONS.map(([k,n])=>({k,n,d:data[k]}));
-  rows.sort((a,b)=>{let x,y;if(sortK==='n'){x=a.n;y=b.n;return x.localeCompare(y,'ru')*sortD}if(sortK==='at'){x=a.d?.updated_at||'';y=b.d?.updated_at||'';return (x<y?-1:x>y?1:0)*sortD}return (val(a.d,sortK)-val(b.d,sortK))*sortD||a.n.localeCompare(b.n,'ru')});
-  const tb=$('tbl');
-  tb.tBodies[0].innerHTML=rows.map(r=>{const d=r.d;const st=!d?'<span class="tag no">не сдано</span>':`<span class="tag ${now-new Date(d.updated_at)>30*DAY?'old':'ok'}">${esc(dd(d.updated_at))}</span>`;
-    return `<tr class="click${r.k===sel?' on':''}" data-r="${r.k}"><td><b>${esc(r.n)}</b></td><td class="n">${d?num(d.dairy):'—'}</td><td class="n">${d?num(d.feedlot):'—'}</td><td class="n">${d?num(d.poultry):'—'}</td><td class="n"><b>${d?num(val(d,'sum')):'—'}</b></td><td>${st}</td><td>${d?esc(d.person||'—')+(d.phone?'<br><span class="small mut">'+esc(d.phone)+'</span>':''):''}</td></tr>`}).join('');
-  tb.tFoot.innerHTML=`<tr><td>Итого по РК</td><td class="n">${num(T.dairy)}</td><td class="n">${num(T.feedlot)}</td><td class="n">${num(T.poultry)}</td><td class="n">${num(T.sum)}</td><td></td><td></td></tr>`;
-  for(const th of tb.tHead.rows[0].cells){const s=th.dataset.s;if(!s)continue;th.textContent=th.textContent.replace(/ [▲▼]$/,'')+(s===sortK?(sortD>0?' ▲':' ▼'):'')}
-}
-$('tbl').tHead.onclick=e=>{const th=e.target.closest('th[data-s]');if(!th)return;const s=th.dataset.s;if(sortK===s)sortD=-sortD;else{sortK=s;sortD=s==='n'?1:-1}renderTable()};
-$('tbl').tBodies[0].onclick=e=>{const tr=e.target.closest('tr[data-r]');if(!tr)return;select(tr.dataset.r);$('map').scrollIntoView({behavior:'smooth',block:'center'})};
-
-function renderLog(){
-  const L2=(sel?logs.filter(l=>l.region===sel):logs).slice(0,60);
-  $('log').tBodies[0].innerHTML=L2.length?L2.map(l=>`<tr><td>${esc(dt(l.at))}</td><td>${esc(RS[l.region]||l.region)}</td><td class="n">${num(l.dairy)}</td><td class="n">${num(l.feedlot)}</td><td class="n">${num(l.poultry)}</td><td>${esc(l.person||'—')}<br><span class="small mut">${esc(l.phone||'')} ${esc(login(l.by_email))}</span></td></tr>`).join(''):'<tr><td colspan="6" class="mut">Обновлений пока нет.</td></tr>';
-}
-
-$('copy').onclick=async()=>{
-  const lines=[['Регион','МТФ','Откормочные площадки','Птицефабрики','Всего','Обновлено','Ответственный','Телефон'].join('\t')];
-  const t=totals();
-  for(const [k,n] of REGIONS){const d=data[k];lines.push([n,d?.dairy??'',d?.feedlot??'',d?.poultry??'',d?val(d,'sum'):'',d?dt(d.updated_at):'не сдано',d?.person||'',d?.phone||''].join('\t'))}
-  lines.push(['Итого по РК',t.dairy,t.feedlot,t.poultry,t.sum,'','',''].join('\t'));
-  try{await navigator.clipboard.writeText(lines.join('\n'));$('copymsg').textContent='Скопировано, вставьте в Excel (Ctrl+V).'}catch(e){$('copymsg').textContent='Браузер не разрешил копирование.'}
-};
-
-/* ---------- auth & data ---------- */
-$('lf').addEventListener('submit',async e=>{
-  e.preventDefault();$('lbtn').disabled=true;$('lmsg').className='msg';$('lmsg').textContent='Вход…';
-  const lg=$('em').value.trim().toLowerCase();
-  const {error}=await sb.auth.signInWithPassword({email:lg.includes('@')?lg:lg+'@oblasti.local',password:$('pw').value});
-  $('lbtn').disabled=false;
-  if(error){$('lmsg').className='msg bad';$('lmsg').textContent=/confirm/i.test(error.message)?'Email ещё не подтверждён: откройте письмо, которое пришло при регистрации.':'Неверный логин или пароль.';return}
-  $('lmsg').textContent='';start();
-});
-const REGOPTS='<option value="">— выберите —</option><optgroup label="Области">'+REGIONS.filter(r=>!CITY[r[0]]).map(([k,n])=>`<option value="${k}">${esc(n)}</option>`).join('')+'</optgroup><optgroup label="Города республиканского значения">'+REGIONS.filter(r=>CITY[r[0]]).map(([k,n])=>`<option value="${k}">${esc(n)}</option>`).join('')+'</optgroup>';
-$('s-reg').innerHTML=REGOPTS;
-function authTab(up){$('lf').hidden=up;$('sf').hidden=!up;$('a-in').setAttribute('aria-selected',!up);$('a-up').setAttribute('aria-selected',up);(up?$('s-reg'):$('em')).focus()}
-$('a-in').onclick=()=>authTab(false);$('a-up').onclick=()=>authTab(true);$('go-up').onclick=()=>authTab(true);
-$('sf').addEventListener('submit',async e=>{
-  e.preventDefault();const m=$('smsg');m.className='msg bad';
-  if(!$('s-reg').value){m.textContent='Выберите область или город.';return}
-  if($('s-pw').value!==$('s-pw2').value){m.textContent='Пароли не совпадают.';return}
-  $('sbtn').disabled=true;m.className='msg';m.textContent='Регистрация…';
-  const email=$('s-em').value.trim();
-  const {data:r,error}=await sb.auth.signUp({email,password:$('s-pw').value,options:{emailRedirectTo:location.origin,data:{full_name:$('s-name').value.trim(),phone:$('s-phone').value.trim(),region:$('s-reg').value}}});
-  $('sbtn').disabled=false;
-  if(error){m.className='msg bad';m.textContent=/registered|exists/i.test(error.message)?'Этот email уже зарегистрирован. Войдите на вкладке «Вход».':/password/i.test(error.message)?'Слишком простой пароль: не меньше 6 символов.':/rate|limit/i.test(error.message)?'Слишком много регистраций подряд, попробуйте через час.':'Не удалось зарегистрироваться: '+error.message;return}
-  if(r.session){m.textContent='';$('sf').reset();start();return}
-  if(r.user&&!(r.user.identities||[]).length){m.className='msg bad';m.textContent='Этот email уже зарегистрирован. Войдите на вкладке «Вход».';return}
-  m.className='msg ok';m.textContent='Готово! На '+email+' отправлено письмо: откройте его и подтвердите email, затем войдите.';$('sf').reset();
-});
-$('logout').onclick=async()=>{await sb.auth.signOut();location.reload()};
-$('t-dash').onclick=()=>{show('dash');loadAll()};
-$('t-form').onclick=()=>show('form');
-$('t-users').onclick=()=>{show('users');loadUsers()};
-$('refresh').onclick=()=>loadAll();
-
-async function start(){
-  const {data:{session}}=await sb.auth.getSession();
-  if(!session){show('login');$('who').hidden=$('nav').hidden=true;return}
-  me=session.user;
-  const {data:p,error}=await sb.from('profiles').select('*').eq('id',me.id).maybeSingle();
-  if(error){status('Ошибка загрузки профиля: '+error.message);return}
-  profile=p||{is_admin:false,region:null};
-  $('who').hidden=false;$('whoText').textContent=login(me.email)+(profile.is_admin?' · администратор':profile.is_viewer?' · руководство, только просмотр':profile.region?' · '+(RN[profile.region]||profile.region):'');
-  if(!canAll()&&!profile.region){
-    const rq=profile.requested_region;
-    $('nrtext').innerHTML=rq?`<b>Заявка отправлена.</b> Вы зарегистрировались как сотрудник: <b>${esc(RN[rq]||rq)}</b>. Администратор должен подтвердить заявку, после этого обновите страницу, и откроется форма ввода данных.`:'<b>Вам ещё не назначена область.</b> Попросите администратора привязать ваш аккаунт к области, затем обновите страницу.';
-    show('noregion');return}
-  $('nav').hidden=false;$('navgap').hidden=true;
-  $('t-dash').hidden=!canAll();$('t-users').hidden=!profile.is_admin;$('t-form').hidden=!!profile.is_viewer&&!profile.is_admin;
-  if(!profile.is_admin){$('reg').value=profile.region||'';$('reg').disabled=true}
-  show(canAll()?'dash':'form');
-  if(profile.is_admin)loadUsers();
-  await loadAll();
-  loadIntoInputs();
-}
-
-async function loadAll(){
-  const [a,b]=await Promise.all([sb.from('region_data').select('*'),sb.from('region_log').select('*').order('at',{ascending:false}).limit(500)]);
-  if(a.error||b.error){status('Не удалось загрузить данные: '+(a.error||b.error).message);return}
-  status('');data={};for(const r of a.data)if(RN[r.region])data[r.region]=r;logs=b.data;
-  fillForm();renderDash();
-}
-
-function fillForm(){
-  const r=$('reg').value,d=data[r];
-  if(!r){$('cur').textContent='Выберите регион, чтобы увидеть сохранённые данные.';$('rhist').textContent='—';return}
-  $('cur').innerHTML=d?`<div class="big3">${F.map(([f,,s,c])=>`<div style="--c:${c}"><b>${num(d[f])}</b><span>${s}</span></div>`).join('')}</div><div class="facts"><div><span class="mut">Обновлено:</span> <b>${esc(dt(d.updated_at))}</b></div><div><span class="mut">Ответственный:</span> ${esc(d.person||'—')}${d.phone?', '+esc(d.phone):''}</div><div><span class="mut">Аккаунт:</span> ${esc(login(d.updated_by_email)||'—')}</div></div>`:'<span class="tag no">Данные ещё не вносились</span>';
-  const h=logs.filter(l=>l.region===r).slice(0,8);
-  $('rhist').innerHTML=h.length?h.map(l=>`<div><b>${esc(dt(l.at))}</b><br>МТФ ${num(l.dairy)} · откорм ${num(l.feedlot)} · ПФ ${num(l.poultry)}<br>${esc(l.person||login(l.by_email))}</div>`).join(''):'Изменений пока нет.';
-}
-function loadIntoInputs(){
-  const d=data[$('reg').value];
-  for(const [k] of F)$('i-'+k).value=d?d[k]??0:0;
-  if(d){$('person').value=d.person||'';$('phone').value=d.phone||''}
-  $('comment').value='';
-}
-$('reg').addEventListener('change',()=>{$('msg').textContent='';loadIntoInputs();fillForm()});
-
-$('f').addEventListener('submit',async e=>{
-  e.preventDefault();
-  const m=$('msg');m.className='msg';
-  const r=$('reg').value;
-  if(!r){m.className='msg bad';m.textContent='Выберите регион.';return}
-  const v={};for(const [k,n] of F){const x=$('i-'+k).value.trim();if(!/^\d+$/.test(x)){m.className='msg bad';m.textContent='Проверьте поле «'+n+'»: нужно целое число от 0.';return}v[k]=+x}
-  const person=$('person').value.trim();
-  if(!person){m.className='msg bad';m.textContent='Укажите фамилию и имя.';$('person').focus();return}
-  if(!$('phone').value.trim()){m.className='msg bad';m.textContent='Укажите номер телефона.';$('phone').focus();return}
-  $('save').disabled=true;m.textContent='Сохранение…';
-  const {error}=await sb.from('region_data').upsert({region:r,...v,person,phone:$('phone').value.trim(),comment:$('comment').value.trim()});
-  $('save').disabled=false;
-  if(error){m.className='msg bad';m.textContent=/row-level|policy/i.test(error.message)?'Нет прав на запись по этому региону.':'Не удалось сохранить: '+error.message;return}
-  m.className='msg ok';m.textContent='Сохранено '+dt(Date.now())+'. Спасибо!';$('comment').value='';
-  await loadAll();
-});
-
-async function loadUsers(){
-  const {data:u,error}=await sb.from('profiles').select('*');
-  if(error){status('Не удалось загрузить пользователей: '+error.message);return}
-  const pend=x=>!x.is_admin&&!x.region&&x.requested_region;
-  u.sort((a,b)=>(pend(b)?1:0)-(pend(a)?1:0)||String(b.created_at||'').localeCompare(String(a.created_at||'')));
-  const np=u.filter(pend).length;$('pend').hidden=!np;$('pend').textContent=np;
-  const opts=r=>'<option value="">— не назначен —</option>'+REGIONS.map(([k,n])=>`<option value="${k}"${k===r?' selected':''}>${esc(n)}</option>`).join('');
-  $('users').tBodies[0].innerHTML=u.map(x=>`<tr data-id="${esc(x.id)}"${pend(x)?' class="on"':''}><td><b>${esc(x.full_name||'—')}</b><br><span class="small">${esc(login(x.email))}</span>${x.is_viewer?' <span class="tag ok">только просмотр</span>':''}${x.phone?'<br><span class="small mut">'+esc(x.phone)+'</span>':''}</td><td>${x.requested_region?esc(RN[x.requested_region]||x.requested_region)+'<br><span class="small mut">'+esc(dd(x.created_at))+'</span>':'—'}</td><td><select class="ur" aria-label="Регион">${opts(x.region)}</select>${pend(x)&&RN[x.requested_region]?`<br><button type="button" class="ok2" data-ok="${esc(x.requested_region)}" style="margin-top:6px">Подтвердить</button>`:''}</td><td><input type="checkbox" class="ua" aria-label="Администратор"${x.is_admin?' checked':''}${x.id===me.id?' disabled':''}></td><td class="small us"></td></tr>`).join('')||'<tr><td colspan="5" class="mut">Пользователей пока нет.</td></tr>';
-}
-async function saveUser(tr,reload){
-  const s=tr.querySelector('.us');s.textContent='Сохранение…';
-  const {error}=await sb.from('profiles').update({region:tr.querySelector('.ur').value||null,is_admin:tr.querySelector('.ua').checked}).eq('id',tr.dataset.id);
-  s.textContent=error?'Ошибка: '+error.message:'Сохранено';
-  if(!error&&reload)loadUsers();
-}
-$('users').addEventListener('change',e=>{const tr=e.target.closest('tr');if(tr)saveUser(tr,true)});
-$('users').addEventListener('click',e=>{const b=e.target.closest('button[data-ok]');if(!b)return;const tr=b.closest('tr');tr.querySelector('.ur').value=b.dataset.ok;saveUser(tr,true)});
-
-start();
-}
-}
-</script>
+<script src="app.js?v=3"></script>
 </body>
 </html>
