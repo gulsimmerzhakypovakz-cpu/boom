@@ -150,3 +150,23 @@ begin
   on conflict (id) do nothing;
   return new;
 end $$;
+
+-- =====================================================================
+-- Роль «Руководство»: видит весь свод, но ничего не меняет.
+-- Учётные записи user01..user21 созданы отдельно (пароли в репозиторий не кладём).
+-- =====================================================================
+alter table public.profiles add column if not exists is_viewer boolean not null default false;
+
+create or replace function public.can_view_all() returns boolean
+language sql stable security definer set search_path = public as $$
+  select coalesce((select is_admin or is_viewer from public.profiles where id = auth.uid()), false)
+$$;
+revoke execute on function public.can_view_all() from public, anon;
+grant execute on function public.can_view_all() to authenticated;
+
+drop policy if exists "data read" on public.region_data;
+create policy "data read" on public.region_data for select to authenticated
+  using (public.can_view_all() or region = public.my_region());
+drop policy if exists "log read" on public.region_log;
+create policy "log read" on public.region_log for select to authenticated
+  using (public.can_view_all() or region = public.my_region());

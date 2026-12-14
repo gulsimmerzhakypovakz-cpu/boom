@@ -152,14 +152,14 @@ footer{font-size:12px;color:var(--mut);padding:20px 0}
 <div id="status" class="note" hidden></div>
 
 <section id="v-login" hidden>
-<div class="login authtabs" role="tablist"><button type="button" role="tab" id="a-in" aria-selected="true">Вход</button><button type="button" role="tab" id="a-up" aria-selected="false">Регистрация</button></div>
+<div class="login authtabs" role="tablist" hidden><button type="button" role="tab" id="a-in" aria-selected="true">Вход</button><button type="button" role="tab" id="a-up" aria-selected="false">Регистрация</button></div>
 <form class="card login" id="lf">
 <h2>Вход</h2>
-<div><label for="em">Email</label><input class="fin" id="em" type="email" autocomplete="username" required></div>
+<div><label for="em">Логин</label><input class="fin" id="em" type="text" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="user01" required></div>
 <div><label for="pw">Пароль</label><input class="fin" id="pw" type="password" autocomplete="current-password" required></div>
 <button class="btn" type="submit" id="lbtn">Войти</button>
 <div class="msg" id="lmsg" role="status"></div>
-<p class="small mut">Нет аккаунта? <button type="button" class="link" id="go-up">Зарегистрируйтесь</button></p>
+<p class="small mut">Логин и пароль выдаёт администратор. Браузер предложит сохранить пароль: согласитесь, и в следующий раз вводить его не придётся.<button type="button" class="link" id="go-up" hidden>Регистрация</button></p>
 </form>
 <form class="card login" id="sf" hidden>
 <h2>Регистрация сотрудника</h2>
@@ -213,11 +213,11 @@ footer{font-size:12px;color:var(--mut);padding:20px 0}
 <form class="card" id="f" autocomplete="off">
 <h2>Ввод данных по региону</h2>
 <div style="margin-bottom:14px"><label for="reg">Область / город</label><select class="fin" id="reg" required><option value="">— выберите —</option></select></div>
-<div class="fgrid" id="fields"></div>
-<div class="fgrid" style="margin-top:14px">
-<div><label for="person">ФИО ответственного</label><input class="fin" id="person" maxlength="120" placeholder="Иванова А.Б."></div>
-<div><label for="phone">Телефон</label><input class="fin" id="phone" maxlength="40" inputmode="tel" placeholder="+7 7__ ___ __ __"></div>
+<div class="fgrid" style="margin-bottom:14px">
+<div><label for="person">Фамилия и имя заполняющего</label><input class="fin" id="person" maxlength="120" autocomplete="name" required placeholder="Иванова Айгуль"></div>
+<div><label for="phone">Номер телефона</label><input class="fin" id="phone" maxlength="40" inputmode="tel" autocomplete="tel" required placeholder="+7 7__ ___ __ __"></div>
 </div>
+<div class="fgrid" id="fields"></div>
 <div style="margin-top:14px"><label for="comment">Комментарий (необязательно)</label><input class="fin" id="comment" maxlength="300"></div>
 <div style="margin-top:18px"><button class="btn" id="save" type="submit">Сохранить данные</button></div>
 <div class="msg" id="msg" role="status"></div>
@@ -266,6 +266,8 @@ function status(t){$('status').hidden=!t;$('status').textContent=t||''}
 if(!window.supabase||!window.SUPABASE_URL||/ВСТАВЬТЕ/.test(window.SUPABASE_URL)){status('Сайт ещё не подключён к Supabase: заполните файл config.js.');}
 else{
 const sb=window.supabase.createClient(window.SUPABASE_URL,window.SUPABASE_ANON_KEY);
+const canAll=()=>!!(profile&&(profile.is_admin||profile.is_viewer));
+const login=e=>String(e||'').replace(/@oblasti\.local$/,'');
 let me=null,profile=null,data={},logs=[],sel='',metric='sum',sortK='n',sortD=1;
 
 /* ---------- static UI ---------- */
@@ -331,7 +333,7 @@ $('mseg').onclick=e=>{const b=e.target.closest('button');if(!b)return;setMetric(
 function setMetric(m){metric=m;for(const b of $('mseg').children)b.setAttribute('aria-pressed',b.dataset.m===m);renderDash()}
 
 function renderDash(){
-  if(!profile?.is_admin)return;
+  if(!canAll())return;
   const T=totals(),d=sel?data[sel]:null,now=Date.now();
   const filled=REGIONS.filter(([k])=>data[k]).length;
   const last=REGIONS.reduce((m,[k])=>data[k]&&data[k].updated_at>m?data[k].updated_at:m,'');
@@ -359,9 +361,9 @@ function renderSide(){
   $('side').innerHTML=`<h2>${esc(RN[sel])}</h2>
     <p style="margin:0">${!d?'<span class="tag no">данные не сданы</span>':`<span class="tag ${Date.now()-new Date(d.updated_at)>30*DAY?'old':'ok'}">обновлено ${esc(dt(d.updated_at))}</span>`}</p>
     <div class="big3">${F.map(([f,,s,c])=>`<div style="--c:${c}"><b>${d?num(d[f]):'—'}</b><span>${s}${d&&T[f]?' · '+Math.round(d[f]/T[f]*100)+'% РК':''}</span></div>`).join('')}</div>
-    ${d?`<div class="facts"><div><span class="mut">Ответственный:</span> ${esc(d.person||'—')}</div><div><span class="mut">Телефон:</span> ${esc(d.phone||'—')}</div><div><span class="mut">Аккаунт:</span> ${esc(d.updated_by_email||'—')}</div>${d.comment?`<div><span class="mut">Комментарий:</span> ${esc(d.comment)}</div>`:''}</div>`:''}
+    ${d?`<div class="facts"><div><span class="mut">Ответственный:</span> ${esc(d.person||'—')}</div><div><span class="mut">Телефон:</span> ${esc(d.phone||'—')}</div><div><span class="mut">Аккаунт:</span> ${esc(login(d.updated_by_email)||'—')}</div>${d.comment?`<div><span class="mut">Комментарий:</span> ${esc(d.comment)}</div>`:''}</div>`:''}
     <h3>История изменений</h3>
-    <div class="hist">${h.length?h.map(l=>`<div><b>${esc(dt(l.at))}</b><br>МТФ ${num(l.dairy)} · откорм ${num(l.feedlot)} · ПФ ${num(l.poultry)}<br><span class="mut">${esc(l.person||l.by_email||'')}</span></div>`).join(''):'<span class="mut">Изменений пока нет.</span>'}</div>
+    <div class="hist">${h.length?h.map(l=>`<div><b>${esc(dt(l.at))}</b><br>МТФ ${num(l.dairy)} · откорм ${num(l.feedlot)} · ПФ ${num(l.poultry)}<br><span class="mut">${esc(l.person||login(l.by_email))}</span></div>`).join(''):'<span class="mut">Изменений пока нет.</span>'}</div>
     <p><button class="btn2" type="button" id="back">← Вся республика</button></p>`;
   $('back').onclick=()=>select('');
 }
@@ -382,7 +384,7 @@ $('tbl').tBodies[0].onclick=e=>{const tr=e.target.closest('tr[data-r]');if(!tr)r
 
 function renderLog(){
   const L2=(sel?logs.filter(l=>l.region===sel):logs).slice(0,60);
-  $('log').tBodies[0].innerHTML=L2.length?L2.map(l=>`<tr><td>${esc(dt(l.at))}</td><td>${esc(RS[l.region]||l.region)}</td><td class="n">${num(l.dairy)}</td><td class="n">${num(l.feedlot)}</td><td class="n">${num(l.poultry)}</td><td>${esc(l.person||'—')}<br><span class="small mut">${esc(l.by_email||'')}</span></td></tr>`).join(''):'<tr><td colspan="6" class="mut">Обновлений пока нет.</td></tr>';
+  $('log').tBodies[0].innerHTML=L2.length?L2.map(l=>`<tr><td>${esc(dt(l.at))}</td><td>${esc(RS[l.region]||l.region)}</td><td class="n">${num(l.dairy)}</td><td class="n">${num(l.feedlot)}</td><td class="n">${num(l.poultry)}</td><td>${esc(l.person||'—')}<br><span class="small mut">${esc(l.phone||'')} ${esc(login(l.by_email))}</span></td></tr>`).join(''):'<tr><td colspan="6" class="mut">Обновлений пока нет.</td></tr>';
 }
 
 $('copy').onclick=async()=>{
@@ -396,9 +398,10 @@ $('copy').onclick=async()=>{
 /* ---------- auth & data ---------- */
 $('lf').addEventListener('submit',async e=>{
   e.preventDefault();$('lbtn').disabled=true;$('lmsg').className='msg';$('lmsg').textContent='Вход…';
-  const {error}=await sb.auth.signInWithPassword({email:$('em').value.trim(),password:$('pw').value});
+  const lg=$('em').value.trim().toLowerCase();
+  const {error}=await sb.auth.signInWithPassword({email:lg.includes('@')?lg:lg+'@oblasti.local',password:$('pw').value});
   $('lbtn').disabled=false;
-  if(error){$('lmsg').className='msg bad';$('lmsg').textContent=/confirm/i.test(error.message)?'Email ещё не подтверждён: откройте письмо, которое пришло при регистрации.':'Неверный email или пароль.';return}
+  if(error){$('lmsg').className='msg bad';$('lmsg').textContent=/confirm/i.test(error.message)?'Email ещё не подтверждён: откройте письмо, которое пришло при регистрации.':'Неверный логин или пароль.';return}
   $('lmsg').textContent='';start();
 });
 const REGOPTS='<option value="">— выберите —</option><optgroup label="Области">'+REGIONS.filter(r=>!CITY[r[0]]).map(([k,n])=>`<option value="${k}">${esc(n)}</option>`).join('')+'</optgroup><optgroup label="Города республиканского значения">'+REGIONS.filter(r=>CITY[r[0]]).map(([k,n])=>`<option value="${k}">${esc(n)}</option>`).join('')+'</optgroup>';
@@ -431,15 +434,15 @@ async function start(){
   const {data:p,error}=await sb.from('profiles').select('*').eq('id',me.id).maybeSingle();
   if(error){status('Ошибка загрузки профиля: '+error.message);return}
   profile=p||{is_admin:false,region:null};
-  $('who').hidden=false;$('whoText').textContent=me.email+(profile.is_admin?' · администратор':profile.region?' · '+(RN[profile.region]||profile.region):'');
-  if(!profile.is_admin&&!profile.region){
+  $('who').hidden=false;$('whoText').textContent=login(me.email)+(profile.is_admin?' · администратор':profile.is_viewer?' · руководство, только просмотр':profile.region?' · '+(RN[profile.region]||profile.region):'');
+  if(!canAll()&&!profile.region){
     const rq=profile.requested_region;
     $('nrtext').innerHTML=rq?`<b>Заявка отправлена.</b> Вы зарегистрировались как сотрудник: <b>${esc(RN[rq]||rq)}</b>. Администратор должен подтвердить заявку, после этого обновите страницу, и откроется форма ввода данных.`:'<b>Вам ещё не назначена область.</b> Попросите администратора привязать ваш аккаунт к области, затем обновите страницу.';
     show('noregion');return}
   $('nav').hidden=false;$('navgap').hidden=true;
-  $('t-dash').hidden=$('t-users').hidden=!profile.is_admin;
-  if(!profile.is_admin){$('reg').value=profile.region;$('reg').disabled=true}
-  show(profile.is_admin?'dash':'form');
+  $('t-dash').hidden=!canAll();$('t-users').hidden=!profile.is_admin;$('t-form').hidden=!!profile.is_viewer&&!profile.is_admin;
+  if(!profile.is_admin){$('reg').value=profile.region||'';$('reg').disabled=true}
+  show(canAll()?'dash':'form');
   if(profile.is_admin)loadUsers();
   await loadAll();
   loadIntoInputs();
@@ -455,9 +458,9 @@ async function loadAll(){
 function fillForm(){
   const r=$('reg').value,d=data[r];
   if(!r){$('cur').textContent='Выберите регион, чтобы увидеть сохранённые данные.';$('rhist').textContent='—';return}
-  $('cur').innerHTML=d?`<div class="big3">${F.map(([f,,s,c])=>`<div style="--c:${c}"><b>${num(d[f])}</b><span>${s}</span></div>`).join('')}</div><div class="facts"><div><span class="mut">Обновлено:</span> <b>${esc(dt(d.updated_at))}</b></div><div><span class="mut">Ответственный:</span> ${esc(d.person||'—')}${d.phone?', '+esc(d.phone):''}</div><div><span class="mut">Аккаунт:</span> ${esc(d.updated_by_email||'—')}</div></div>`:'<span class="tag no">Данные ещё не вносились</span>';
+  $('cur').innerHTML=d?`<div class="big3">${F.map(([f,,s,c])=>`<div style="--c:${c}"><b>${num(d[f])}</b><span>${s}</span></div>`).join('')}</div><div class="facts"><div><span class="mut">Обновлено:</span> <b>${esc(dt(d.updated_at))}</b></div><div><span class="mut">Ответственный:</span> ${esc(d.person||'—')}${d.phone?', '+esc(d.phone):''}</div><div><span class="mut">Аккаунт:</span> ${esc(login(d.updated_by_email)||'—')}</div></div>`:'<span class="tag no">Данные ещё не вносились</span>';
   const h=logs.filter(l=>l.region===r).slice(0,8);
-  $('rhist').innerHTML=h.length?h.map(l=>`<div><b>${esc(dt(l.at))}</b><br>МТФ ${num(l.dairy)} · откорм ${num(l.feedlot)} · ПФ ${num(l.poultry)}<br>${esc(l.person||l.by_email||'')}</div>`).join(''):'Изменений пока нет.';
+  $('rhist').innerHTML=h.length?h.map(l=>`<div><b>${esc(dt(l.at))}</b><br>МТФ ${num(l.dairy)} · откорм ${num(l.feedlot)} · ПФ ${num(l.poultry)}<br>${esc(l.person||login(l.by_email))}</div>`).join(''):'Изменений пока нет.';
 }
 function loadIntoInputs(){
   const d=data[$('reg').value];
@@ -474,7 +477,8 @@ $('f').addEventListener('submit',async e=>{
   if(!r){m.className='msg bad';m.textContent='Выберите регион.';return}
   const v={};for(const [k,n] of F){const x=$('i-'+k).value.trim();if(!/^\d+$/.test(x)){m.className='msg bad';m.textContent='Проверьте поле «'+n+'»: нужно целое число от 0.';return}v[k]=+x}
   const person=$('person').value.trim();
-  if(!person){m.className='msg bad';m.textContent='Укажите ФИО ответственного.';return}
+  if(!person){m.className='msg bad';m.textContent='Укажите фамилию и имя.';$('person').focus();return}
+  if(!$('phone').value.trim()){m.className='msg bad';m.textContent='Укажите номер телефона.';$('phone').focus();return}
   $('save').disabled=true;m.textContent='Сохранение…';
   const {error}=await sb.from('region_data').upsert({region:r,...v,person,phone:$('phone').value.trim(),comment:$('comment').value.trim()});
   $('save').disabled=false;
@@ -490,7 +494,7 @@ async function loadUsers(){
   u.sort((a,b)=>(pend(b)?1:0)-(pend(a)?1:0)||String(b.created_at||'').localeCompare(String(a.created_at||'')));
   const np=u.filter(pend).length;$('pend').hidden=!np;$('pend').textContent=np;
   const opts=r=>'<option value="">— не назначен —</option>'+REGIONS.map(([k,n])=>`<option value="${k}"${k===r?' selected':''}>${esc(n)}</option>`).join('');
-  $('users').tBodies[0].innerHTML=u.map(x=>`<tr data-id="${esc(x.id)}"${pend(x)?' class="on"':''}><td><b>${esc(x.full_name||'—')}</b><br><span class="small">${esc(x.email)}</span>${x.phone?'<br><span class="small mut">'+esc(x.phone)+'</span>':''}</td><td>${x.requested_region?esc(RN[x.requested_region]||x.requested_region)+'<br><span class="small mut">'+esc(dd(x.created_at))+'</span>':'—'}</td><td><select class="ur" aria-label="Регион">${opts(x.region)}</select>${pend(x)&&RN[x.requested_region]?`<br><button type="button" class="ok2" data-ok="${esc(x.requested_region)}" style="margin-top:6px">Подтвердить</button>`:''}</td><td><input type="checkbox" class="ua" aria-label="Администратор"${x.is_admin?' checked':''}${x.id===me.id?' disabled':''}></td><td class="small us"></td></tr>`).join('')||'<tr><td colspan="5" class="mut">Пользователей пока нет.</td></tr>';
+  $('users').tBodies[0].innerHTML=u.map(x=>`<tr data-id="${esc(x.id)}"${pend(x)?' class="on"':''}><td><b>${esc(x.full_name||'—')}</b><br><span class="small">${esc(login(x.email))}</span>${x.is_viewer?' <span class="tag ok">только просмотр</span>':''}${x.phone?'<br><span class="small mut">'+esc(x.phone)+'</span>':''}</td><td>${x.requested_region?esc(RN[x.requested_region]||x.requested_region)+'<br><span class="small mut">'+esc(dd(x.created_at))+'</span>':'—'}</td><td><select class="ur" aria-label="Регион">${opts(x.region)}</select>${pend(x)&&RN[x.requested_region]?`<br><button type="button" class="ok2" data-ok="${esc(x.requested_region)}" style="margin-top:6px">Подтвердить</button>`:''}</td><td><input type="checkbox" class="ua" aria-label="Администратор"${x.is_admin?' checked':''}${x.id===me.id?' disabled':''}></td><td class="small us"></td></tr>`).join('')||'<tr><td colspan="5" class="mut">Пользователей пока нет.</td></tr>';
 }
 async function saveUser(tr,reload){
   const s=tr.querySelector('.us');s.textContent='Сохранение…';
